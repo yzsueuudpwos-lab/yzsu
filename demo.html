@@ -881,6 +881,7 @@
       .flow-rail-solid.is-animating { transition: none !important; }
     }
   </style>
+  <link rel="stylesheet" href="assets/playground.css" />
 </head>
 <body>
   <div class="bg-fx" aria-hidden="true"></div>
@@ -900,7 +901,7 @@
     <header class="hero">
       <span class="eyebrow">PLAYGROUND</span>
       <h1>動效展示</h1>
-      <p>下面六張都可以親手玩。每種效果旁邊都寫了適合用在哪，玩完按「再玩一次」就能重來。</p>
+      <p>下面七張都可以親手玩。每種效果旁邊都寫了適合用在哪，玩完按「再玩一次」就能重來。</p>
     </header>
 
     <div class="demo-list">
@@ -1118,6 +1119,74 @@
         </div>
         <div class="reset-row">
           <button type="button" class="btn btn-ghost btn-sm" id="tabs-reset">再玩一次</button>
+        </div>
+      </article>
+
+      <article class="demo-card" id="demo-menu">
+        <div class="demo-head">
+          <div>
+            <div class="demo-kicker">07</div>
+            <h2>側欄選單</h2>
+          </div>
+        </div>
+        <p class="demo-use">適合用在店家後台：選中的底色會滑過去，側欄可收合、子選單會平滑展開，收合後點圖示會直接跳出二級選單，還能拖邊緣改寬度、把項目拖成自己習慣的順序。官網本身不會放這種側欄，以免影響客人瀏覽，所以做成這裡給你玩。</p>
+        <div class="demo-stage" style="padding:0.7rem;">
+          <div class="mp-app" id="mp-app">
+            <aside class="mp-side" id="mp-side">
+              <div class="mp-head">
+                <div class="mp-brand">
+                  <span class="mp-mark" aria-hidden="true">店</span>
+                  <span class="mp-title">示範後台</span>
+                </div>
+                <button type="button" class="mp-collapse" id="mp-collapse" aria-label="收合側欄" aria-expanded="true">«</button>
+              </div>
+              <nav class="mp-nav" id="mp-nav" aria-label="示範側欄">
+                <span class="mp-ind" aria-hidden="true"></span>
+                <div class="mp-list" id="mp-list">
+                  <button type="button" class="mp-item is-on" data-k="order" data-label="點餐">
+                    <span class="mp-ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h13"/></svg></span>
+                    <span class="mp-lb">點餐</span>
+                  </button>
+                  <button type="button" class="mp-item" data-k="stock" data-label="庫存">
+                    <span class="mp-ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4v10l-8 4-8-4V8z"/><path d="M12 12v10M4 8l8 4 8-4"/></svg></span>
+                    <span class="mp-lb">庫存</span>
+                  </button>
+                  <div class="mp-grp is-open" data-k="reports" data-default-open="true">
+                    <button type="button" class="mp-gh" aria-expanded="true">
+                      <span class="mp-ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 19V9M10 19V5M15 19v-7M20 19V7"/></svg></span>
+                      <span class="mp-lb">報表</span>
+                      <span class="mp-chev" aria-hidden="true">▸</span>
+                    </button>
+                    <div class="mp-sw">
+                      <div class="mp-sub" data-title="報表">
+                        <button type="button" class="mp-item" data-k="today" data-label="今日彙總">
+                          <span class="mp-ic" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="7"/><path d="M12 8v4l3 2"/></svg></span>
+                          <span class="mp-lb">今日彙總</span>
+                        </button>
+                        <button type="button" class="mp-item" data-k="month" data-label="本月報表">
+                          <span class="mp-ic" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></span>
+                          <span class="mp-lb">本月報表</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <button type="button" class="mp-item" data-k="settings" data-label="設定">
+                    <span class="mp-ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4"/></svg></span>
+                    <span class="mp-lb">設定</span>
+                  </button>
+                </div>
+              </nav>
+              <button type="button" class="mp-rs" id="mp-rs" aria-label="拖曳調整側欄寬度"></button>
+            </aside>
+            <div class="mp-main">
+              <div class="mp-kicker">DEMO</div>
+              <div class="mp-status" id="mp-status">目前：點餐</div>
+              <p class="mp-hint">點左邊項目，看選中的底色滑過去。按 « 可收合；收合後再點「報表」會跳出子選單。展開時可拖右邊那條細線改寬度，也可按住項目上下拖來改順序。</p>
+            </div>
+          </div>
+        </div>
+        <div class="reset-row">
+          <button type="button" class="btn btn-ghost btn-sm" id="mp-reset">再玩一次</button>
         </div>
       </article>
     </div>
@@ -1736,5 +1805,6 @@
       })();
     })();
   </script>
+  <script src="assets/playground.js"></script>
 </body>
 </html>

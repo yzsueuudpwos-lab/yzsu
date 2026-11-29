@@ -1,0 +1,198 @@
+/* 20261129 宇智速官網選單動效（預覽）
+   桌機：上方選單滑動指示，跟隨游標與目前區塊（scroll-spy）
+   手機：☰ 抽屜選單加滑動指示、手風琴子選單
+   顏色沿用原本的深色底與霓虹青／紫色，不換風格。 */
+
+:root {
+  --nav-spring: cubic-bezier(.22, 1.2, .36, 1);
+  --nav-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+.nav-links {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  flex-shrink: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.nav-links::-webkit-scrollbar { display: none; }
+
+.nav-ind,
+.drawer-ind {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+  transition:
+    transform .55s var(--nav-spring),
+    width .45s var(--nav-ease),
+    height .45s var(--nav-ease),
+    opacity .2s;
+}
+
+.nav-ind {
+  border-radius: 999px;
+  background: rgba(0, 229, 255, 0.12);
+  border: 1px solid rgba(0, 229, 255, 0.38);
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.14);
+}
+
+.nav-link {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  background: transparent;
+  border-color: transparent;
+}
+.nav-link:hover,
+.nav-link:focus-visible {
+  color: var(--neon);
+  background: transparent;
+  border-color: transparent;
+  outline: none;
+}
+.nav-link.is-on {
+  color: var(--neon);
+}
+.nav-short { display: none; }
+
+/* 桌機：展開上方選單、收起漢堡；窄桌機用短標籤以免擠在一起 */
+@media (min-width: 960px) {
+  .menu-btn { display: none; }
+}
+@media (max-width: 959.98px) {
+  .nav-links .nav-extra { display: none; }
+}
+@media (min-width: 960px) and (max-width: 1279.98px) {
+  .nav-link .nav-long { display: none; }
+  .nav-link .nav-short { display: inline; }
+  .nav-link { padding: 0.35rem 0.5rem; font-size: 0.84rem; }
+}
+
+/* 抽屜：滑動指示 + 手風琴 */
+.drawer-nav {
+  position: relative;
+}
+.drawer-ind {
+  border-radius: 14px;
+  background: rgba(0, 229, 255, 0.12);
+  border: 1px solid rgba(0, 229, 255, 0.32);
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.1);
+}
+.drawer-nav a,
+.drawer-acc {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.7rem 0.95rem;
+  border-radius: 14px;
+  color: #d7ebff;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-size: 1rem;
+  font-family: inherit;
+  text-align: left;
+  background: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background .18s, border-color .18s, color .18s, box-shadow .18s;
+}
+.drawer-nav a:hover,
+.drawer-nav a:focus-visible,
+.drawer-acc:hover,
+.drawer-acc:focus-visible {
+  color: var(--neon);
+  background: rgba(0, 229, 255, 0.08);
+  border-color: rgba(0, 229, 255, 0.28);
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.08);
+  outline: none;
+}
+.drawer-nav a.is-on {
+  color: var(--neon);
+}
+.drawer-nav a.is-cta {
+  margin-top: 0.45rem;
+  color: #021018;
+  background: linear-gradient(135deg, #7dfff0, #00d4ff 45%, #5a8cff);
+  border-color: transparent;
+  box-shadow: 0 0 22px rgba(0, 229, 255, 0.28);
+}
+.drawer-nav a.is-cta:hover,
+.drawer-nav a.is-cta:focus-visible {
+  color: #021018;
+  filter: brightness(1.05);
+  background: linear-gradient(135deg, #7dfff0, #00d4ff 45%, #5a8cff);
+  border-color: transparent;
+}
+.drawer-nav a.is-cta.is-on {
+  color: #021018;
+}
+.drawer-acc {
+  gap: 0.5rem;
+}
+.drawer-chev {
+  margin-left: auto;
+  display: inline-block;
+  transition: transform .4s var(--nav-spring);
+  color: var(--neon-dim);
+  font-size: 0.85em;
+}
+.drawer-group.is-open > .drawer-acc .drawer-chev {
+  transform: rotate(90deg);
+}
+.drawer-sub-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows .45s var(--nav-ease);
+}
+.drawer-group.is-open > .drawer-sub-wrap {
+  grid-template-rows: 1fr;
+}
+.drawer-sub {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding-left: 0.7rem;
+}
+.drawer-sub a {
+  min-height: 44px;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.drawer-group.is-open > .drawer-sub-wrap .drawer-sub {
+  padding-bottom: 0.2rem;
+}
+.drawer-group:not(.is-open) > .drawer-sub-wrap .drawer-sub {
+  visibility: hidden;
+  transition: visibility 0s .45s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .nav-ind, .drawer-ind, .drawer-chev, .drawer-sub-wrap, .drawer-nav a, .drawer-acc, .nav-link {
+    transition: none !important;
+    animation: none !important;
+  }
+  .drawer-group:not(.is-open) > .drawer-sub-wrap .drawer-sub {
+    transition: none;
+  }
+}
+
+/* 點上方選單跳到區塊時，不要被黏在上面的導覽列擋住 */
+#services, #offers, #works, #how, #news, #line, #demo, main#top {
+  scroll-margin-top: 76px;
+}

@@ -994,6 +994,7 @@
     .brand-logo{width:36px;height:36px;border-radius:50%;box-shadow:0 0 12px rgba(120,90,255,.6);flex:none}
   .brand{display:inline-flex;align-items:center;gap:10px}
 </style>
+  <link rel="stylesheet" href="assets/nav.css" />
 </head>
 <body>
   <div class="bg-fx" aria-hidden="true"></div>
@@ -1008,9 +1009,15 @@
           <span class="brand-en">YZSU</span>
         </a>
       </div>
-      <div class="nav-links">
+      <div class="nav-links" id="top-nav">
+        <span class="nav-ind" aria-hidden="true"></span>
+        <a class="nav-link nav-extra" href="#services" data-spy="services"><span class="nav-long">服務項目</span><span class="nav-short">服務</span></a>
+        <a class="nav-link nav-extra" href="#offers" data-spy="offers"><span class="nav-long">給小店的三件事</span><span class="nav-short">給小店</span></a>
+        <a class="nav-link nav-extra" href="#works" data-spy="works"><span class="nav-long">作品案例</span><span class="nav-short">作品</span></a>
+        <a class="nav-link nav-extra" href="#how" data-spy="how"><span class="nav-long">怎麼合作</span><span class="nav-short">合作</span></a>
+        <a class="nav-link nav-extra" href="#news" data-spy="news"><span class="nav-long">科技新知</span><span class="nav-short">新知</span></a>
         <a class="nav-link" href="demo.html">動效展示</a>
-        <a class="nav-link" href="#line">聯絡</a>
+        <a class="nav-link" href="#line" data-spy="line">聯絡</a>
       </div>
     </div>
   </header>
@@ -1025,14 +1032,29 @@
       <button type="button" class="drawer-close" id="drawer-close" aria-label="關閉選單">✕</button>
     </div>
     <nav class="drawer-nav" aria-label="主要選單">
-      <a href="#top" data-menu-link>首頁</a>
-      <a href="#services" data-menu-link>服務項目</a>
-      <a href="#offers" data-menu-link>給小店的三件事</a>
-      <a href="#works" data-menu-link>作品案例</a>
-      <a href="#news" data-menu-link>科技新知</a>
-      <a href="demo.html" data-menu-link>動效展示</a>
-      <a href="#how" data-menu-link class="is-cta">免費試用 30 天</a>
-      <a href="#line" data-menu-link>聯絡我們</a>
+      <span class="drawer-ind" aria-hidden="true"></span>
+      <a href="#top" data-menu-link data-spy="top">首頁</a>
+      <div class="drawer-group">
+        <button type="button" class="drawer-acc" aria-expanded="false">服務<span class="drawer-chev" aria-hidden="true">▸</span></button>
+        <div class="drawer-sub-wrap">
+          <div class="drawer-sub">
+            <a href="#services" data-menu-link data-spy="services">服務項目</a>
+            <a href="#offers" data-menu-link data-spy="offers">給小店的三件事</a>
+          </div>
+        </div>
+      </div>
+      <div class="drawer-group">
+        <button type="button" class="drawer-acc" aria-expanded="false">作品與展示<span class="drawer-chev" aria-hidden="true">▸</span></button>
+        <div class="drawer-sub-wrap">
+          <div class="drawer-sub">
+            <a href="#works" data-menu-link data-spy="works">作品案例</a>
+            <a href="#news" data-menu-link data-spy="news">科技新知</a>
+            <a href="demo.html" data-menu-link>動效展示</a>
+          </div>
+        </div>
+      </div>
+      <a href="#how" data-menu-link class="is-cta" data-spy="how">免費試用 30 天</a>
+      <a href="#line" data-menu-link data-spy="line">聯絡我們</a>
     </nav>
     <div class="drawer-foot">MENU</div>
   </aside>
@@ -1361,55 +1383,9 @@
     </div>
   </footer>
 
+  <script src="assets/nav.js"></script>
   <script>
     (function () {
-      var body = document.body;
-      var btn = document.getElementById("menu-btn");
-      var drawer = document.getElementById("side-drawer");
-      var overlay = document.getElementById("drawer-overlay");
-      var closeBtn = document.getElementById("drawer-close");
-      var lastFocus = null;
-
-      function openMenu() {
-        lastFocus = document.activeElement;
-        body.classList.add("menu-open");
-        drawer.setAttribute("aria-hidden", "false");
-        overlay.setAttribute("aria-hidden", "false");
-        btn.setAttribute("aria-expanded", "true");
-        btn.setAttribute("aria-label", "關閉選單");
-        closeBtn.focus();
-      }
-
-      function closeMenu() {
-        body.classList.remove("menu-open");
-        drawer.setAttribute("aria-hidden", "true");
-        overlay.setAttribute("aria-hidden", "true");
-        btn.setAttribute("aria-expanded", "false");
-        btn.setAttribute("aria-label", "開啟選單");
-        if (lastFocus && lastFocus.focus) lastFocus.focus();
-      }
-
-      function toggleMenu() {
-        if (body.classList.contains("menu-open")) closeMenu();
-        else openMenu();
-      }
-
-      btn.addEventListener("click", toggleMenu);
-      closeBtn.addEventListener("click", closeMenu);
-      overlay.addEventListener("click", closeMenu);
-
-      document.querySelectorAll("[data-menu-link]").forEach(function (el) {
-        el.addEventListener("click", function () {
-          closeMenu();
-        });
-      });
-
-      document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape" && body.classList.contains("menu-open")) {
-          closeMenu();
-        }
-      });
-
       // Soft highlight when jumping to #line
       document.querySelectorAll('a[href="#line"]').forEach(function (el) {
         el.addEventListener("click", function () {
