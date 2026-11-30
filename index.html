@@ -130,7 +130,8 @@
       -webkit-font-smoothing: antialiased;
     }
     a { color: inherit; text-decoration: none; }
-    img { max-width: 100%; display: block; }
+    img { max-width: 100%; height: auto; display: block; }
+    .text-link { overflow-wrap: anywhere; }
     button, .btn { font-family: inherit; cursor: pointer; border: none; }
     :focus-visible { outline: 2px solid var(--purple); outline-offset: 3px; }
 
@@ -435,17 +436,18 @@
     .svc-list { border-top: 1.5px solid var(--ink); margin-top: 2.5rem; }
     .svc {
       display: grid;
-      grid-template-columns: 72px 1fr;
+      grid-template-columns: 3.25rem minmax(0, 1fr);
       gap: 0.4rem 1rem;
       padding: 1.5rem 0 1.4rem;
       border-bottom: 1px solid var(--line);
       align-items: start;
     }
-    @media (min-width: 800px) {
-      .svc { grid-template-columns: 88px 200px 1fr; }
-      .svc p { margin: 0; }
+    .svc-no { font-weight: 700; color: var(--muted); letter-spacing: 0.04em; grid-column: 1; }
+    .svc h3,
+    .svc > div:not(.svc-no) {
+      grid-column: 2;
+      min-width: 0;
     }
-    .svc-no { font-weight: 700; color: var(--muted); letter-spacing: 0.04em; }
     .svc h3 { font-size: 1.25rem; letter-spacing: -0.02em; }
     .svc p { color: var(--ink-2); }
     .svc ul {
@@ -457,10 +459,13 @@
       color: var(--ink-2);
       font-size: 0.95rem;
     }
-    @media (min-width: 800px) {
-      .svc ul { grid-column: 3; margin-top: 0.35rem; }
-    }
     .svc ul li::before { content: "＋"; color: var(--orange); margin-right: 4px; }
+    @media (min-width: 800px) {
+      .svc { grid-template-columns: 88px 200px minmax(0, 1fr); }
+      .svc h3 { grid-column: 2; }
+      .svc > div:not(.svc-no) { grid-column: 3; }
+      .svc p { margin: 0; }
+    }
 
     /* Works */
     .work {
@@ -702,6 +707,50 @@
     }
     .footer-en { letter-spacing: 0.28em; font-weight: 700; font-size: 0.8rem; }
 
+
+    /* 介紹區塊置中：短標題置中，長文放在置中的欄位裡，較好讀 */
+    .hero-copy {
+      text-align: center;
+      max-width: 40rem;
+      margin-inline: auto;
+    }
+    .hero-copy .hero-tag,
+    .hero-copy .hero-sub,
+    .hero-copy .hero-spec {
+      margin-inline: auto;
+    }
+    .hero-copy .hero-cta { justify-content: center; }
+
+    .section-intro {
+      text-align: center;
+      max-width: 40rem;
+      margin-inline: auto;
+    }
+    .section-intro .lede,
+    .section-intro .price-note {
+      margin-inline: auto;
+    }
+    .section-intro .price-note { max-width: 36em; }
+
+    .studio-grid {
+      display: block;
+    }
+    @media (min-width: 860px) {
+      .studio-grid { grid-template-columns: unset; }
+    }
+    .studio-grid .lede {
+      margin-inline: auto;
+      text-align: left;
+    }
+
+    .promise { text-align: center; }
+    .promise-small { margin-inline: auto; }
+    .ticket { margin-inline: auto; }
+
+    .contact-panel { text-align: center; }
+    .contact-panel p { margin-inline: auto; }
+    .contact-actions { justify-content: center; }
+
     #services, #offers, #works, #how, #news, #line, #pricing, main#top {
       scroll-margin-top: 76px;
     }
@@ -837,6 +886,7 @@
   <main id="top">
     <section class="hero">
       <div class="wrap">
+        <div class="hero-copy">
         <p class="hero-kicker"><span class="dot" aria-hidden="true"></span>一人工作室 · 台北</p>
         <h1 class="hero-title">宇智速</h1>
         <p class="hero-tag">你的方式不用改，讓電腦配合你</p>
@@ -850,6 +900,7 @@
           <li><span>LINE 客服</span><b>先接住常見問題</b></li>
           <li><span>記帳報表</span><b>照你原本的格式</b></li>
         </ul>
+        </div>
 
         <figure class="hero-visual">
           <div class="shot">
@@ -865,17 +916,12 @@
 
     <section class="sec" id="about" aria-label="工作室介紹">
       <div class="wrap">
-        <div class="studio-grid">
-          <div>
+        <div class="section-intro studio-grid">
             <span class="eyebrow">STUDIO</span>
             <h2 class="h2">一個人，加上 AI。</h2>
             <p class="lede">宇智速是一個人＋AI 的小工作室：聽你現在怎麼做、寫程式、調整到能用、幫你上線，都自己來。AI 幫我畫草稿、寫程式、找錯字；每一個決定，仍然由我負責。</p>
             <p class="lede">傳統做法先保留，再用電腦把重複的事變輕鬆。小店可以先免費開始，等生意比較穩定了，再一起談怎麼收費。</p>
-          </div>
-          <div>
-            <span class="eyebrow">做什麼</span>
-            <p class="lede" style="margin-top:0">點餐收銀、LINE 客服、記帳報表。只做線上整理與報表，不提供報稅。</p>
-          </div>
+            <p class="lede">點餐收銀、LINE 客服、記帳報表。只做線上整理與報表，不提供報稅。</p>
         </div>
         <div class="promise">
           <p class="promise-big">做到滿意，上線才收費。</p>
@@ -886,9 +932,11 @@
 
     <section class="sec" id="services">
       <div class="wrap">
+        <div class="section-intro">
         <span class="eyebrow">SERVICES</span>
         <h2 class="h2">我們幫你做什麼</h2>
         <p class="lede">客人好點、店員好管。帳目也照你習慣的格式來看。</p>
+        </div>
         <div class="svc-list">
           <article class="svc">
             <div class="svc-no">01</div>
@@ -944,9 +992,11 @@
 
     <section class="sec" id="works">
       <div class="wrap">
+        <div class="section-intro">
         <span class="eyebrow">WORKS</span>
         <h2 class="h2">先看實際做過的。</h2>
         <p class="lede">畫面都是網站本身的截圖，網址都可以點進去看。</p>
+        </div>
 
         <article class="work">
           <p class="work-meta">01 — 點餐網站 · 已上線</p>
@@ -992,9 +1042,11 @@
 
     <section class="sec" id="how">
       <div class="wrap">
+        <div class="section-intro">
         <span class="eyebrow">PROCESS</span>
         <h2 class="h2">從聊天到上線。</h2>
         <p class="lede">不用先寫規格書，也不用懂程式。一則訊息，五道工序。</p>
+        </div>
         <div class="ticket">
           <p><strong>合作單</strong></p>
           <p>委託人：你　製作：宇智速　付款：上線後</p>
@@ -1031,9 +1083,11 @@
 
     <section class="sec" id="pricing">
       <div class="wrap">
+        <div class="section-intro">
         <span class="eyebrow">PRICING</span>
         <h2 class="h2">價目，一項一項列。</h2>
         <p class="price-note">下面這張是「討論用例子」，用來讓你先看會怎麼報價。除了已經寫在舊官網的合作方式，金額都還沒定，標了「示意價，待確認」。不會先收一筆再說。</p>
+        </div>
         <table class="price-table">
           <thead>
             <tr>
@@ -1088,9 +1142,11 @@
 
     <section class="sec" id="offers">
       <div class="wrap">
+        <div class="section-intro">
         <span class="eyebrow">FOR SHOPS</span>
         <h2 class="h2">給小店的三件事</h2>
         <p class="lede">線上 AI 記帳、每天幫你整理，還有 LINE 客服提醒。重要的決定都留給你自己按確認。</p>
+        </div>
         <div class="offer-grid">
           <article class="offer">
             <div class="n">01</div>
@@ -1113,8 +1169,10 @@
 
     <section class="sec" id="news">
       <div class="wrap">
+        <div class="section-intro">
         <span class="eyebrow">NEWS</span>
         <h2 class="h2">科技新知</h2>
+        </div>
         <div class="news-placeholder">
           <p>即將推出：AI、手機與新科技，用老闆聽得懂的話解說</p>
         </div>
