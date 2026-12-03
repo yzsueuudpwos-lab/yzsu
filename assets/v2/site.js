@@ -133,6 +133,52 @@
     });
   }
 
+  /* ---------- 按壓傾斜卡片（免費小工具實驗室） ---------- */
+  $$('.lab-card.press-tilt').forEach(function (card) {
+    var stage = card.querySelector('.press-tilt-stage') || card;
+    var pressed = false, pid = null, raf = 0, MAX = 7;
+    function apply(e) {
+      var r = card.getBoundingClientRect();
+      var nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+      var ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+      if (nx < -1) nx = -1; if (nx > 1) nx = 1;
+      if (ny < -1) ny = -1; if (ny > 1) ny = 1;
+      stage.style.setProperty('--spot-x', (((nx + 1) / 2) * 100).toFixed(2) + '%');
+      stage.style.setProperty('--spot-y', (((ny + 1) / 2) * 100).toFixed(2) + '%');
+      stage.style.setProperty('--spot-opacity', '1');
+      if (RM) { stage.style.transform = ''; return; }
+      stage.style.transform = 'perspective(800px) rotateX(' + (-ny * MAX).toFixed(2) + 'deg) rotateY(' + (nx * MAX).toFixed(2) + 'deg) scale(0.975)';
+    }
+    function down(e) {
+      if (e.button != null && e.button !== 0) return;
+      pressed = true; pid = e.pointerId;
+      card.classList.add('is-pressed');
+      if (e.pointerType !== 'touch' && card.setPointerCapture) {
+        try { card.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      apply(e);
+    }
+    function move(e) {
+      if (!pressed || e.pointerId !== pid) return;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(function () { apply(e); });
+    }
+    function up(e) {
+      if (!pressed) return;
+      if (e && pid != null && e.pointerId !== pid && e.type !== 'pointerleave' && e.type !== 'pointercancel') return;
+      pressed = false; pid = null;
+      cancelAnimationFrame(raf);
+      card.classList.remove('is-pressed');
+      stage.style.transform = '';
+      stage.style.setProperty('--spot-opacity', '0');
+    }
+    card.addEventListener('pointerdown', down);
+    card.addEventListener('pointermove', move);
+    card.addEventListener('pointerup', up);
+    card.addEventListener('pointercancel', up);
+    card.addEventListener('pointerleave', up);
+  });
+
   /* ---------- 數字緩動滾動（先快後慢） ---------- */
   function countTo(el, to, dur) {
     var from = parseInt((el.textContent || '0').replace(/\D/g, ''), 10) || 0;
