@@ -1,0 +1,273 @@
+/* 宇智速官網 2.0：8 種網頁動效 + 微互動 + 造訪人次 + 許願池 */
+(function () {
+  'use strict';
+  var API = 'https://mac-mini.taild7e31a.ts.net/focus/api';
+  var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var FINE = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var fmt = function (n) { return Math.round(n).toLocaleString('zh-TW'); };
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+  /* ---------- Header 捲動狀態 + 回到頂部 ---------- */
+  var hdr = $('.hdr'), totop = $('.totop');
+  function onScroll() {
+    var y = window.scrollY || 0;
+    hdr.classList.toggle('is-scrolled', y > 8);
+    totop.classList.toggle('is-on', y > 700);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  totop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' }); });
+
+  /* ---------- 漢堡選單變叉號 ---------- */
+  var burger = $('.burger'), mnav = $('#mnav');
+  function setMenu(open) { burger.setAttribute('aria-expanded', open ? 'true' : 'false'); mnav.classList.toggle('is-open', open); }
+  burger.addEventListener('click', function () { setMenu(burger.getAttribute('aria-expanded') !== 'true'); });
+  $$('a,button', mnav).forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
+
+  /* ---------- 導覽目前位置 ---------- */
+  if ('IntersectionObserver' in window) {
+    var links = $$('.nav a');
+    var io2 = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting) links.forEach(function (l) { l.classList.toggle('is-on', l.getAttribute('href') === '#' + e.target.id); });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    ['lab', 'works', 'services', 'contact'].forEach(function (id) { var el = document.getElementById(id); if (el) io2.observe(el); });
+  }
+
+  /* ---------- 按鈕回彈 + 跟手波紋 ---------- */
+  document.addEventListener('pointerdown', function (e) {
+    var b = e.target.closest && e.target.closest('.btn, .vote');
+    if (!b || RM) return;
+    var r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2;
+    var s = document.createElement('span');
+    s.className = 'ripple';
+    s.style.width = s.style.height = d + 'px';
+    s.style.left = (e.clientX - r.left - d / 2) + 'px';
+    s.style.top = (e.clientY - r.top - d / 2) + 'px';
+    if (getComputedStyle(b).position === 'static') b.style.position = 'relative';
+    b.style.overflow = 'hidden';
+    b.appendChild(s);
+    setTimeout(function () { s.remove(); }, 700);
+  }, { passive: true });
+
+  /* ---------- 亂碼解碼 Text Scramble（< 0.8 秒） ---------- */
+  var GLYPH = '!<>-_\\/[]{}=+*^?#ABCDEFXYZ0123456789';
+  function scramble(el, dur) {
+    var final = el.textContent; if (RM || !final) return;
+    var t0 = performance.now(); dur = dur || 700;
+    el.setAttribute('aria-label', final);
+    (function step(t) {
+      var p = Math.min(1, (t - t0) / dur), out = '';
+      for (var i = 0; i < final.length; i++) {
+        var c = final[i];
+        if (c === ' ' || p * final.length * 1.15 > i) out += c;
+        else out += GLYPH[(Math.random() * GLYPH.length) | 0];
+      }
+      el.textContent = out;
+      if (p < 1) requestAnimationFrame(step); else el.textContent = final;
+    })(t0);
+  }
+  $$('[data-scramble]').forEach(function (el) { scramble(el, 750); });
+  $$('[data-scramble-num]').forEach(function (el) { setTimeout(function () { scramble(el, 600); }, 250); });
+
+  /* ---------- 打字機輪播 ---------- */
+  var tw = $('[data-typer]');
+  if (tw) {
+    var lines = []; try { lines = JSON.parse(tw.getAttribute('data-typer')); } catch (e) {}
+    if (!RM && lines.length) {
+      var li = 0, ci = lines[0].length, del = true;
+      setTimeout(function tick() {
+        var s = lines[li];
+        if (del) { ci--; if (ci <= 0) { del = false; li = (li + 1) % lines.length; } }
+        else { ci++; }
+        tw.textContent = lines[li].slice(0, Math.max(0, ci));
+        var wait = del ? 28 : 75;
+        if (!del && ci >= lines[li].length) { del = true; wait = 2200; }
+        if (del && ci <= 0) wait = 300;
+        setTimeout(tick, wait);
+      }, 2400);
+    }
+  }
+
+  /* ---------- 錯峰入場 Stagger Reveal ---------- */
+  var rev = $$('[data-reveal]');
+  if (RM || !('IntersectionObserver' in window)) rev.forEach(function (el) { el.classList.add('is-in'); });
+  else {
+    var io = new IntersectionObserver(function (es) {
+      var batch = es.filter(function (e) { return e.isIntersecting; })
+        .sort(function (a, b) { return (a.boundingClientRect.top - b.boundingClientRect.top) || (a.boundingClientRect.left - b.boundingClientRect.left); });
+      batch.forEach(function (e, i) { e.target.style.setProperty('--i', Math.min(i, 6)); e.target.classList.add('is-in'); io.unobserve(e.target); });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    rev.forEach(function (el) { io.observe(el); });
+  }
+
+  /* ---------- 游標聚光 Spotlight ---------- */
+  if (FINE) {
+    document.addEventListener('pointermove', function (e) {
+      var c = e.target.closest && e.target.closest('.spot'); if (!c) return;
+      var r = c.getBoundingClientRect();
+      c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    }, { passive: true });
+  }
+
+  /* ---------- 三維傾斜 3D Tilt ---------- */
+  if (FINE && !RM) {
+    $$('.tilt').forEach(function (card) {
+      var raf = 0;
+      card.addEventListener('pointermove', function (e) {
+        var r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(function () {
+          card.classList.add('is-tilting');
+          card.style.transform = 'rotateX(' + ((0.5 - y) * 9).toFixed(2) + 'deg) rotateY(' + ((x - 0.5) * 11).toFixed(2) + 'deg) translateZ(0) scale(1.015)';
+          card.style.setProperty('--gx', (x * 100) + '%'); card.style.setProperty('--gy', (y * 100) + '%');
+        });
+      });
+      card.addEventListener('pointerleave', function () {
+        cancelAnimationFrame(raf); card.classList.remove('is-tilting'); card.style.transform = '';
+      });
+    });
+  }
+
+  /* ---------- 數字緩動滾動（先快後慢） ---------- */
+  function countTo(el, to, dur) {
+    var from = parseInt((el.textContent || '0').replace(/\D/g, ''), 10) || 0;
+    if (RM || from === to) { el.textContent = fmt(to); return; }
+    var t0 = performance.now(); dur = dur || 1600;
+    (function step(t) {
+      var p = Math.min(1, (t - t0) / dur), e = p === 1 ? 1 : 1 - Math.pow(2, -10 * p);
+      el.textContent = fmt(from + (to - from) * e);
+      if (p < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+
+  /* ---------- 累積造訪人次 ---------- */
+  function showVisits(d) {
+    if (!d || typeof d.total !== 'number' || d.total <= 0) return;
+    $$('[data-visit-wrap]').forEach(function (w) { w.hidden = false; w.classList.add('is-ready'); });
+    $$('[data-visit-total]').forEach(function (el) { countTo(el, d.total); });
+    var td = $('[data-visit-today]'); if (td && d.today > 0) td.textContent = '今日 +' + fmt(d.today);
+  }
+  (function visits() {
+    var last = parseInt(store('yzsu_visit_ts') || '0', 10), now = Date.now();
+    var req = (now - last > 10 * 60 * 1000)
+      ? fetch(API + '/visit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ site: 'yzsu' }) })
+      : fetch(API + '/visit?site=yzsu');
+    req.then(function (r) { if (!r.ok) throw 0; if (now - last > 600000) store('yzsu_visit_ts', String(now)); return r.json(); })
+      .then(showVisits).catch(function () { /* 讀不到就安靜隱藏 */ });
+  })();
+
+  /* ---------- 小粒子 ---------- */
+  function burst(x, y, n) {
+    if (RM) return;
+    var colors = ['#B8F135', '#8B5CF6', '#FB923C', '#22C55E', '#F472B6'];
+    for (var i = 0; i < (n || 18); i++) {
+      var p = document.createElement('span'); p.className = 'particle';
+      p.style.left = x + 'px'; p.style.top = y + 'px'; p.style.background = colors[i % colors.length];
+      document.body.appendChild(p);
+      var a = Math.random() * Math.PI * 2, v = 50 + Math.random() * 90;
+      p.animate([
+        { transform: 'translate(-50%,-50%) scale(1) rotate(0deg)', opacity: 1 },
+        { transform: 'translate(calc(-50% + ' + Math.cos(a) * v + 'px), calc(-50% + ' + (Math.sin(a) * v + 40) + 'px)) scale(.4) rotate(' + (Math.random() * 360) + 'deg)', opacity: 0 }
+      ], { duration: 700 + Math.random() * 300, easing: 'cubic-bezier(.16,1,.3,1)' }).onfinish = (function (el) { return function () { el.remove(); }; })(p);
+    }
+  }
+
+  /* ---------- 許願池排行榜 ---------- */
+  var list = $('[data-wishes]'), status = $('[data-board-status]');
+  var voted = {}; try { voted = JSON.parse(store('yzsu_voted') || '{}') || {}; } catch (e) {}
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function renderWishes(rows) {
+    if (!rows.length) { list.innerHTML = '<li class="board-empty">還沒有人許願，來當第一個吧！</li>'; return; }
+    list.innerHTML = rows.slice(0, 6).map(function (w, i) {
+      var on = voted[w.id] ? ' is-voted' : '';
+      return '<li class="wish"><span class="rk">' + (i + 1) + '</span><div><strong>' + esc(w.title) + '</strong><small>' + esc(w.content || '') + '</small></div>' +
+        '<button class="vote' + on + '" type="button" data-vote="' + Number(w.id) + '" aria-label="幫「' + esc(w.title) + '」按讚，目前 ' + Number(w.votes) + ' 票"><span class="thumb">👍</span><span data-n>' + Number(w.votes) + '</span></button></li>';
+    }).join('');
+  }
+  function loadWishes() {
+    fetch(API + '/wishes').then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (rows) { renderWishes(Array.isArray(rows) ? rows : []); status.textContent = '即時更新・共 ' + (rows.length || 0) + ' 個願望'; })
+      .catch(function () { list.innerHTML = '<li class="board-empty">排行榜暫時連不上，先到「小步前進」右上角許願也可以喔！</li>'; status.textContent = ''; });
+  }
+  loadWishes();
+  list.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-vote]'); if (!b) return;
+    var id = b.getAttribute('data-vote'), n = $('[data-n]', b);
+    if (voted[id]) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); setTimeout(function () { b.classList.remove('pop'); }, 450); return; }
+    var r = b.getBoundingClientRect();
+    b.classList.add('is-voted', 'pop'); buzz([10, 50, 14]); burst(r.left + r.width / 2, r.top + r.height / 2, 12);
+    setTimeout(function () { b.classList.remove('pop'); }, 450);
+    n.textContent = String((parseInt(n.textContent, 10) || 0) + 1);
+    voted[id] = 1; store('yzsu_voted', JSON.stringify(voted));
+    fetch(API + '/wishes/' + id + '/vote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (d && typeof d.votes === 'number') n.textContent = String(d.votes); })
+      .catch(function () {});
+  });
+
+  /* ---------- 分段式底部抽屜（半屏 → 上拉全開） ---------- */
+  var sheet = $('[data-sheet]'), scrim = $('[data-scrim]'), seg = $('.seg', sheet), lastFocus = null;
+  function setTab(t) {
+    seg.setAttribute('data-tab', t);
+    $$('[data-tab-btn]', seg).forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab-btn') === t ? 'true' : 'false'); });
+    $$('[data-tab-panel]', sheet).forEach(function (p) { p.hidden = p.getAttribute('data-tab-panel') !== t; });
+  }
+  function openSheet(tab) {
+    lastFocus = document.activeElement;
+    setTab(tab || 'wish');
+    sheet.classList.remove('is-full'); sheet.classList.add('is-half'); sheet.setAttribute('aria-hidden', 'false');
+    scrim.classList.add('is-on'); document.body.style.overflow = 'hidden';
+    setTimeout(function () { var f = $('.x', sheet); if (f) f.focus({ preventScroll: true }); }, 60);
+  }
+  function closeSheet() {
+    sheet.classList.remove('is-half', 'is-full'); sheet.setAttribute('aria-hidden', 'true');
+    scrim.classList.remove('is-on'); document.body.style.overflow = '';
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+  $$('[data-open-sheet]').forEach(function (b) { b.addEventListener('click', function () { openSheet(b.getAttribute('data-open-sheet')); }); });
+  $$('[data-tab-btn]', sheet).forEach(function (b) { b.addEventListener('click', function () { setTab(b.getAttribute('data-tab-btn')); }); });
+  $('[data-close-sheet]').addEventListener('click', closeSheet);
+  scrim.addEventListener('click', closeSheet);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheet.getAttribute('aria-hidden') === 'false') closeSheet(); });
+  sheet.addEventListener('focusin', function (e) { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) return; if (sheet.classList.contains('is-half')) { sheet.classList.remove('is-half'); sheet.classList.add('is-full'); } });
+  $('[data-grab]').addEventListener('click', function () { var full = sheet.classList.contains('is-full'); sheet.classList.toggle('is-full', !full); sheet.classList.toggle('is-half', full); });
+  (function drag() {
+    var g = $('[data-grab]'), h = $('.sheet-h', sheet), y0 = 0, base = 0, dy = 0, on = false;
+    function start(e) { on = true; y0 = e.clientY; dy = 0; base = sheet.classList.contains('is-full') ? 0 : sheet.offsetHeight * 0.42; sheet.classList.add('is-drag'); }
+    function move(e) { if (!on) return; dy = e.clientY - y0; sheet.style.transform = 'translateY(' + Math.max(0, base + dy) + 'px)'; }
+    function end() {
+      if (!on) return; on = false; sheet.classList.remove('is-drag'); sheet.style.transform = '';
+      var pos = base + dy, H = sheet.offsetHeight;
+      if (pos > H * 0.62) closeSheet();
+      else if (pos < H * 0.22) { sheet.classList.remove('is-half'); sheet.classList.add('is-full'); }
+      else { sheet.classList.remove('is-full'); sheet.classList.add('is-half'); }
+    }
+    [g, h].forEach(function (el) { el.addEventListener('pointerdown', function (e) { if (e.target.closest('button') && el === h) return; start(e); el.setPointerCapture && el.setPointerCapture(e.pointerId); }); el.addEventListener('pointermove', move); el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); });
+  })();
+
+  /* ---------- 送出許願（打勾一筆畫出 + 小粒子） ---------- */
+  var form = $('[data-wish-form]'), msg = $('[data-form-msg]'), done = $('[data-done]');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var fd = new FormData(form), title = String(fd.get('title') || '').trim(), content = String(fd.get('content') || '').trim();
+    if (!title && !content) { msg.textContent = '先寫一下你想要什麼 App 喔！'; buzz(60); $('#w-title').focus(); return; }
+    var btn = $('button[type="submit"]', form); btn.disabled = true; btn.textContent = '送出中…'; msg.textContent = '';
+    fetch(API + '/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+      kind: 'wish', title: title, content: content, nickname: String(fd.get('nickname') || ''), contact: String(fd.get('contact') || ''),
+      want_notify: !!String(fd.get('contact') || '').trim(), website: String(fd.get('website') || ''), app_name: '宇智速官網許願'
+    }) }).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d && d.error || '送出失敗'); return d; }); })
+      .then(function () {
+        form.style.display = 'none'; done.classList.add('is-on'); buzz([10, 60, 16]);
+        var r = $('svg', done).getBoundingClientRect(); setTimeout(function () { burst(r.left + r.width / 2, r.top + r.height / 2, 22); }, 650);
+        form.reset();
+      })
+      .catch(function (err) { msg.textContent = (err && err.message) ? err.message + '，請稍後再試一次。' : '送出失敗，請稍後再試一次。'; buzz(80); })
+      .then(function () { btn.disabled = false; btn.textContent = '送出許願 ✨'; });
+  });
+  $('[data-again]').addEventListener('click', function () { done.classList.remove('is-on'); form.style.display = ''; $('#w-title').focus(); });
+})();

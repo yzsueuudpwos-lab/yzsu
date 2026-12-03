@@ -93,1115 +93,281 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --paper: #F6F3EC;
-      --paper-2: #EFEBE3;
-      --ink: #17161A;
-      --ink-2: #3E3C44;
-      --muted: #6B6870;
-      --line: #E2DED5;
-      --lime: #C8F000;
-      --purple: #6D4AFF;
-      --orange: #FF6A1A;
-      --radius: 28px;
-      --max: 1120px;
-      --pad: 64px;
-      --font: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-      --ease: cubic-bezier(.22, .8, .24, 1);
-      /* nav.js / nav.css 相容（淺色覆寫在後面） */
-      --neon: #6D4AFF;
-      --neon-soft: #5A3EE6;
-      --neon-dim: rgba(109, 74, 255, 0.45);
-      color-scheme: light;
-    }
-    @media (max-width: 900px) { :root { --pad: 20px; } }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-    body {
-      font-family: var(--font);
-      background: var(--paper);
-      color: var(--ink);
-      line-height: 1.7;
-      font-size: 17px;
-      min-height: 100vh;
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
-    a { color: inherit; text-decoration: none; }
-    img { max-width: 100%; height: auto; display: block; }
-    .text-link { overflow-wrap: anywhere; }
-    button, .btn { font-family: inherit; cursor: pointer; border: none; }
-    :focus-visible { outline: 2px solid var(--purple); outline-offset: 3px; }
-
-    .wrap {
-      width: min(100% - (var(--pad) * 2), var(--max));
-      margin-inline: auto;
-    }
-    .sec { padding: 120px 0; }
-    @media (max-width: 700px) { .sec { padding: 80px 0; } }
-
-    .eyebrow {
-      display: block;
-      font-size: 0.78rem;
-      letter-spacing: 0.16em;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 1rem;
-    }
-    .h2 {
-      font-size: clamp(36px, 5.2vw, 68px);
-      line-height: 1.12;
-      font-weight: 900;
-      letter-spacing: -0.04em;
-    }
-    .lede {
-      max-width: 28em;
-      color: var(--ink-2);
-      margin-top: 1.1rem;
-      font-size: 1.05rem;
-    }
-
-    /* Nav chrome */
-    .nav {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      background: rgba(246, 243, 236, 0.9);
-      border-bottom: 1px solid var(--line);
-    }
-    .nav-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0.75rem 0;
-      gap: 1rem;
-    }
-    .nav-left {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-      min-width: 0;
-    }
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .brand-logo {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      flex: none;
-    }
-    .brand-cn {
-      font-weight: 900;
-      font-size: 1.12rem;
-      letter-spacing: 0.08em;
-      white-space: nowrap;
-    }
-    .brand-en {
-      font-size: 0.68rem;
-      letter-spacing: 0.32em;
-      color: var(--muted);
-      font-weight: 500;
-    }
-    .nav-link {
-      color: var(--ink-2);
-      font-weight: 700;
-      font-size: 0.92rem;
-      padding: 0.4rem 0.7rem;
-      border-radius: 999px;
-    }
-    .menu-btn {
-      flex: 0 0 auto;
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      display: grid;
-      place-items: center;
-      color: var(--ink);
-      background: var(--paper-2);
-      border: 1px solid var(--line);
-      font-size: 1.25rem;
-      line-height: 1;
-    }
-    .menu-btn:hover,
-    .menu-btn[aria-expanded="true"] {
-      border-color: var(--purple);
-      background: #fff;
-    }
-    .drawer-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 90;
-      background: rgba(23, 22, 26, 0.4);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity .28s ease;
-      backdrop-filter: blur(2px);
-      -webkit-backdrop-filter: blur(2px);
-    }
-    .drawer {
-      position: fixed;
-      top: 0; left: 0; bottom: 0;
-      z-index: 100;
-      width: min(82vw, 320px);
-      pointer-events: none;
-      background: var(--paper);
-      border-right: 1px solid var(--line);
-      box-shadow: 12px 0 48px rgba(23, 22, 26, 0.12);
-      transform: translateX(-105%);
-      transition: transform .3s var(--ease);
-      display: flex;
-      flex-direction: column;
-      padding: 1rem 0 1.4rem;
-    }
-    body.menu-open .drawer-overlay { opacity: 1; pointer-events: auto; }
-    body.menu-open .drawer { transform: translateX(0); pointer-events: auto; }
-    body.menu-open { overflow: hidden; }
-    .drawer-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0.35rem 1rem 0.9rem;
-      border-bottom: 1px solid var(--line);
-      margin-bottom: 0.55rem;
-    }
-    .drawer-brand { display: flex; align-items: baseline; gap: 0.45rem; }
-    .drawer-close {
-      width: 40px; height: 40px;
-      border-radius: 12px;
-      display: grid; place-items: center;
-      color: var(--ink);
-      background: var(--paper-2);
-      border: 1px solid var(--line);
-      font-size: 1.15rem;
-      line-height: 1;
-    }
-    .drawer-nav {
-      display: flex;
-      flex-direction: column;
-      padding: 0.35rem 0.75rem;
-      gap: 0.25rem;
-    }
-    .drawer-foot {
-      margin-top: auto;
-      padding: 1rem 1.2rem 0.2rem;
-      color: var(--muted);
-      font-size: 0.75rem;
-      letter-spacing: 0.28em;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.45rem;
-      min-height: 48px;
-      padding: 0.75rem 1.35rem;
-      border-radius: 999px;
-      font-size: 0.98rem;
-      font-weight: 700;
-      transition: transform .15s ease, box-shadow .2s ease, background .2s ease, border-color .2s, color .2s;
-    }
-    .btn-primary {
-      color: var(--ink);
-      background: var(--lime);
-    }
-    .btn-primary:hover { filter: brightness(0.97); transform: translateY(-1px); }
-    .btn-ghost {
-      color: var(--ink);
-      background: transparent;
-      border: 1.5px solid var(--ink);
-    }
-    .btn-ghost:hover { background: #fff; }
-    .btn-sm { min-height: 40px; padding: 0.5rem 1rem; font-size: 0.88rem; }
-
-    /* Hero */
-    .hero { padding: 72px 0 40px; }
-    .hero-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      font-weight: 700;
-      font-size: 0.9rem;
-      color: var(--ink-2);
-      margin-bottom: 1.4rem;
-    }
-    .hero-kicker .dot {
-      width: 0.65rem; height: 0.65rem; border-radius: 50%;
-      background: var(--orange);
-    }
-    .hero-title {
-      font-size: clamp(64px, 12vw, 132px);
-      line-height: 0.95;
-      font-weight: 900;
-      letter-spacing: -0.05em;
-    }
-    .hero-tag {
-      margin-top: 1.5rem;
-      font-size: clamp(22px, 3.2vw, 36px);
-      font-weight: 900;
-      letter-spacing: -0.03em;
-      line-height: 1.25;
-      max-width: 14em;
-    }
-    .hero-sub {
-      margin-top: 1rem;
-      max-width: 28em;
-      color: var(--ink-2);
-    }
-    .hero-cta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-top: 2rem;
-    }
-    .hero-spec {
-      margin-top: 2.4rem;
-      border-top: 1px solid var(--line);
-      max-width: 520px;
-    }
-    .hero-spec li {
-      display: flex;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: 0.7rem 0;
-      border-bottom: 1px solid var(--line);
-      list-style: none;
-      color: var(--ink-2);
-    }
-    .hero-spec b { color: var(--ink); font-weight: 700; }
-
-    .hero-visual {
-      margin-top: 72px;
-    }
-    .hero-visual figcaption {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 0.6rem 1.5rem;
-      margin-top: 0.9rem;
-      color: var(--ink-2);
-      font-size: 0.95rem;
-    }
-    .text-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      border-bottom: 1.5px solid currentColor;
-      padding-bottom: 2px;
-    }
-    .text-link:hover { color: var(--purple); }
-
-    .shot {
-      width: 100%;
-      border-radius: var(--radius);
-      overflow: hidden;
-      background: var(--paper-2);
-      border: 1px solid var(--line);
-    }
-    .shot img { width: 100%; height: auto; }
-
-    /* Studio */
-    .studio-grid {
-      display: grid;
-      gap: 2.5rem;
-    }
-    @media (min-width: 860px) {
-      .studio-grid { grid-template-columns: 1.15fr 0.85fr; gap: 4rem; align-items: start; }
-    }
-    .promise {
-      margin-top: 80px;
-    }
-    .promise-big {
-      color: var(--purple);
-      font-size: clamp(40px, 7vw, 92px);
-      line-height: 1.05;
-      font-weight: 900;
-      letter-spacing: -0.05em;
-    }
-    .promise-small {
-      margin-top: 0.8rem;
-      color: var(--ink-2);
-      max-width: 22em;
-    }
-
-    /* Services */
-    .svc-list { border-top: 1.5px solid var(--ink); margin-top: 2.5rem; }
-    .svc {
-      display: grid;
-      grid-template-columns: 3.25rem minmax(0, 1fr);
-      gap: 0.4rem 1rem;
-      padding: 1.5rem 0 1.4rem;
-      border-bottom: 1px solid var(--line);
-      align-items: start;
-    }
-    .svc-no { font-weight: 700; color: var(--muted); letter-spacing: 0.04em; grid-column: 1; }
-    .svc h3,
-    .svc > div:not(.svc-no) {
-      grid-column: 2;
-      min-width: 0;
-    }
-    .svc h3 { font-size: 1.25rem; letter-spacing: -0.02em; }
-    .svc p { color: var(--ink-2); }
-    .svc ul {
-      list-style: none;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.35rem 1rem;
-      margin-top: 0.55rem;
-      color: var(--ink-2);
-      font-size: 0.95rem;
-    }
-    .svc ul li::before { content: "＋"; color: var(--orange); margin-right: 4px; }
-    @media (min-width: 800px) {
-      .svc { grid-template-columns: 88px 200px minmax(0, 1fr); }
-      .svc h3 { grid-column: 2; }
-      .svc > div:not(.svc-no) { grid-column: 3; }
-      .svc p { margin: 0; }
-    }
-
-    /* Works */
-    .work {
-      margin-top: 4rem;
-      padding-top: 3rem;
-      border-top: 1px solid var(--line);
-    }
-    .work:first-of-type { margin-top: 2.2rem; }
-    .work-meta {
-      color: var(--muted);
-      font-size: 0.9rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      margin-bottom: 0.7rem;
-    }
-    .work h3 {
-      font-size: clamp(28px, 3.4vw, 46px);
-      line-height: 1.15;
-      font-weight: 900;
-      letter-spacing: -0.035em;
-    }
-    .work .quote {
-      font-size: clamp(18px, 1.6vw, 24px);
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin: 1rem 0 1.1rem;
-      max-width: 22em;
-    }
-    .work p.body { color: var(--ink-2); max-width: 36em; }
-    .work-specs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px 18px;
-      margin: 1.1rem 0 1.4rem;
-      color: var(--ink-2);
-      list-style: none;
-    }
-    .work-specs li::before { content: "＋"; color: var(--purple); margin-right: 4px; }
-    .work-stage {
-      margin-top: 1.6rem;
-      display: grid;
-      gap: 1.2rem;
-      align-items: start;
-    }
-    @media (max-width: 899.98px) {
-      .work-stage.has-phone .browser { display: none; }
-      .phone { width: min(100%, 300px); }
-    }
-    @media (min-width: 900px) {
-      .work-stage.has-phone { grid-template-columns: 1.4fr 0.6fr; }
-    }
-    .browser {
-      background: var(--ink);
-      border-radius: 16px;
-      padding: 0 8px 8px;
-      box-shadow: 0 30px 60px -30px rgba(23, 22, 26, 0.45);
-    }
-    .browser-bar {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      height: 36px;
-      padding: 0 8px;
-    }
-    .browser-bar i {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: #5a5854;
-      display: block;
-    }
-    .browser img {
-      width: 100%;
-      border-radius: 10px;
-      background: #111;
-    }
-    .phone {
-      width: min(100%, 280px);
-      margin-inline: auto;
-      background: var(--ink);
-      border-radius: 28px;
-      padding: 10px;
-      box-shadow: 0 30px 60px -30px rgba(23, 22, 26, 0.5);
-    }
-    .phone img { border-radius: 20px; width: 100%; }
-
-    /* Process */
-    .steps { margin-top: 2.5rem; border-top: 1.5px solid var(--ink); }
-    .step {
-      display: grid;
-      gap: 0.4rem 1.5rem;
-      padding: 1.6rem 0;
-      border-bottom: 1px solid var(--line);
-    }
-    @media (min-width: 800px) {
-      .step { grid-template-columns: 140px 200px 1fr; align-items: start; }
-    }
-    .step-no { font-weight: 700; color: var(--muted); }
-    .step h3 { font-size: 1.35rem; letter-spacing: -0.02em; }
-    .step p { color: var(--ink-2); max-width: 36em; }
-    .ticket {
-      margin-top: 2.5rem;
-      background: #fff;
-      border: 1.5px solid var(--ink);
-      border-radius: 20px;
-      padding: 1.3rem 1.4rem;
-      max-width: 420px;
-    }
-    .ticket p { color: var(--ink-2); font-size: 0.95rem; }
-    .ticket strong { color: var(--ink); }
-
-    /* Pricing */
-    .price-note {
-      margin-top: 1rem;
-      max-width: 36em;
-      color: var(--ink-2);
-    }
-    .price-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 2rem;
-      background: #fff;
-      border-radius: 20px;
-      overflow: hidden;
-      border: 1px solid var(--line);
-    }
-    .price-table th, .price-table td {
-      text-align: left;
-      padding: 1rem 1.1rem;
-      border-bottom: 1px solid var(--line);
-      vertical-align: top;
-    }
-    .price-table th {
-      font-size: 0.82rem;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      background: var(--paper-2);
-    }
-    .price-table tr:last-child td { border-bottom: 0; }
-    .price-table .item { font-weight: 700; }
-    .pending {
-      display: inline-block;
-      font-weight: 700;
-      font-size: 0.85rem;
-      color: var(--ink);
-      background: #FFE1CF;
-      border-radius: 999px;
-      padding: 0.2rem 0.6rem;
-      white-space: nowrap;
-    }
-    .ok-tag {
-      display: inline-block;
-      font-weight: 700;
-      font-size: 0.85rem;
-      background: var(--lime);
-      color: var(--ink);
-      border-radius: 999px;
-      padding: 0.2rem 0.6rem;
-    }
-    .confirmed {
-      margin-top: 2.2rem;
-      padding: 1.5rem 1.4rem;
-      background: #fff;
-      border-radius: 20px;
-      border: 1px solid var(--line);
-    }
-    .confirmed h3 { font-size: 1.15rem; margin-bottom: 0.7rem; }
-    .confirmed ul { list-style: none; color: var(--ink-2); }
-    .confirmed li { padding: 0.35rem 0 0.35rem 1.1rem; position: relative; }
-    .confirmed li::before {
-      content: "";
-      width: 0.55rem; height: 0.55rem;
-      border-radius: 50%;
-      background: var(--lime);
-      position: absolute;
-      left: 0; top: 0.7rem;
-    }
-
-    /* Offers */
-    .offer-grid {
-      display: grid;
-      gap: 1rem;
-      margin-top: 2.2rem;
-    }
-    @media (min-width: 800px) { .offer-grid { grid-template-columns: repeat(3, 1fr); } }
-    .offer {
-      background: #fff;
-      border-radius: var(--radius);
-      padding: 1.5rem 1.4rem 1.6rem;
-      border: 1px solid var(--line);
-      min-height: 100%;
-    }
-    .offer .n { font-weight: 700; color: var(--purple); margin-bottom: 0.6rem; }
-    .offer h3 { font-size: 1.2rem; letter-spacing: -0.02em; margin-bottom: 0.55rem; }
-    .offer p { color: var(--ink-2); font-size: 0.98rem; }
-
-    .news-placeholder {
-      margin-top: 1.6rem;
-      padding: 2.4rem 1.5rem;
-      border-radius: var(--radius);
-      background: var(--paper-2);
-      color: var(--ink-2);
-      text-align: center;
-    }
-
-    /* Contact */
-    .contact-panel {
-      background: var(--ink);
-      color: var(--paper);
-      border-radius: 36px;
-      padding: clamp(2.2rem, 5vw, 4rem);
-    }
-    .contact-panel .eyebrow { color: rgba(246, 243, 236, 0.6); }
-    .contact-panel h2 { color: var(--paper); }
-    .contact-panel p { color: rgba(246, 243, 236, 0.8); max-width: 28em; margin: 1rem 0 1.6rem; }
-    .contact-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-    .contact-panel .btn-primary { background: var(--lime); color: var(--ink); }
-    .contact-panel .btn-ghost { border-color: var(--paper); color: var(--paper); }
-    .contact-panel .btn-ghost:hover { background: rgba(255,255,255,0.08); }
-    .email-link {
-      display: inline-block;
-      margin-top: 1.3rem;
-      color: rgba(246, 243, 236, 0.85);
-      font-weight: 700;
-      border-bottom: 1.5px solid currentColor;
-      padding-bottom: 2px;
-    }
-    .email-link:hover { color: var(--lime); }
-
-    footer {
-      padding: 2.2rem 0 2.8rem;
-      color: var(--muted);
-    }
-    .footer-inner {
-      display: flex;
-      justify-content: space-between;
-      gap: 1rem;
-      flex-wrap: wrap;
-      border-top: 1px solid var(--line);
-      padding-top: 1.4rem;
-    }
-    .footer-en { letter-spacing: 0.28em; font-weight: 700; font-size: 0.8rem; }
-
-
-    /* 介紹區塊置中：短標題置中，長文放在置中的欄位裡，較好讀 */
-    .hero-copy {
-      text-align: center;
-      max-width: 40rem;
-      margin-inline: auto;
-    }
-    .hero-copy .hero-tag,
-    .hero-copy .hero-sub,
-    .hero-copy .hero-spec {
-      margin-inline: auto;
-    }
-    .hero-copy .hero-cta { justify-content: center; }
-
-    .section-intro {
-      text-align: center;
-      max-width: 40rem;
-      margin-inline: auto;
-    }
-    .section-intro .lede,
-    .section-intro .price-note {
-      margin-inline: auto;
-    }
-    .section-intro .price-note { max-width: 36em; }
-
-    .studio-grid {
-      display: block;
-    }
-    @media (min-width: 860px) {
-      .studio-grid { grid-template-columns: unset; }
-    }
-    .studio-grid .lede {
-      margin-inline: auto;
-      text-align: left;
-    }
-
-    .promise { text-align: center; }
-    .promise-small { margin-inline: auto; }
-    .ticket { margin-inline: auto; }
-
-    .contact-panel { text-align: center; }
-    .contact-panel p { margin-inline: auto; }
-    .contact-actions { justify-content: center; }
-
-    #services, #offers, #works, #how, #news, #line, #pricing, main#top {
-      scroll-margin-top: 76px;
-    }
-
-    @media (max-width: 700px) {
-      .hero { padding: 40px 0 20px; }
-      .hero-cta .btn { width: 100%; }
-      .price-table thead { display: none; }
-      .price-table, .price-table tbody, .price-table tr, .price-table td { display: block; }
-      .price-table tr {
-        padding: 1rem 1.1rem 1.1rem;
-        border-bottom: 1px solid var(--line);
-      }
-      .price-table tr:last-child { border-bottom: 0; }
-      .price-table td {
-        border: 0;
-        padding: 0.15rem 0;
-      }
-      .price-table td.item { font-size: 1.05rem; padding-bottom: 0.25rem; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      * { transition: none !important; animation: none !important; }
-    }
-  </style>
-  <link rel="stylesheet" href="assets/nav.css" />
-  <style>
-    /* 淺色版選單動效顏色（不動 nav.js，也不改 nav.css 裡的動效） */
-    .nav-ind {
-      background: rgba(200, 240, 0, 0.55);
-      border: 1px solid rgba(109, 74, 255, 0.28);
-      box-shadow: none;
-    }
-    .nav-link:hover,
-    .nav-link:focus-visible,
-    .nav-link.is-on { color: var(--purple); }
-    .drawer-ind {
-      background: rgba(200, 240, 0, 0.45);
-      border: 1px solid rgba(109, 74, 255, 0.25);
-      box-shadow: none;
-    }
-    .drawer-nav a,
-    .drawer-acc {
-      color: var(--ink);
-    }
-    .drawer-nav a:hover,
-    .drawer-nav a:focus-visible,
-    .drawer-acc:hover,
-    .drawer-acc:focus-visible {
-      color: var(--purple);
-      background: rgba(200, 240, 0, 0.28);
-      border-color: transparent;
-      box-shadow: none;
-    }
-    .drawer-nav a.is-on { color: var(--purple); }
-    .drawer-nav a.is-cta,
-    .drawer-nav a.is-cta:hover,
-    .drawer-nav a.is-cta:focus-visible,
-    .drawer-nav a.is-cta.is-on {
-      color: var(--ink);
-      background: var(--lime);
-      border-color: transparent;
-      box-shadow: none;
-      filter: none;
-    }
-    .drawer-chev { color: var(--muted); }
-  </style>
+  <link rel="stylesheet" href="assets/v2/site.css?v=20261203" />
+  <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-  <header class="nav">
-    <div class="wrap nav-inner">
-      <div class="nav-left">
-        <button type="button" class="menu-btn" id="menu-btn" aria-label="開啟選單" aria-expanded="false" aria-controls="side-drawer">☰</button>
-        <a class="brand" href="#top" aria-label="宇智速 AI 工作室">
-          <img class="brand-logo" src="assets/logo-192.png" alt="宇智速" width="36" height="36">
-          <span class="brand-cn">宇智速</span>
-          <span class="brand-en">YZSU</span>
-        </a>
-      </div>
-      <div class="nav-links" id="top-nav">
-        <span class="nav-ind" aria-hidden="true"></span>
-        <a class="nav-link nav-extra" href="#services" data-spy="services"><span class="nav-long">服務項目</span><span class="nav-short">服務</span></a>
-        <a class="nav-link nav-extra" href="#works" data-spy="works"><span class="nav-long">作品案例</span><span class="nav-short">作品</span></a>
-        <a class="nav-link nav-extra" href="#how" data-spy="how"><span class="nav-long">怎麼合作</span><span class="nav-short">合作</span></a>
-        <a class="nav-link nav-extra" href="#pricing" data-spy="pricing"><span class="nav-long">價目</span><span class="nav-short">價目</span></a>
-        <a class="nav-link nav-extra" href="#offers" data-spy="offers"><span class="nav-long">給小店的三件事</span><span class="nav-short">給小店</span></a>
-        <a class="nav-link" href="demo.html">動效展示</a>
-        <a class="nav-link" href="#line" data-spy="line">聯絡</a>
-      </div>
+  <a class="skip" href="#main">跳到主要內容</a>
+
+  <header class="hdr" id="top">
+    <div class="wrap hdr-in">
+      <a class="brand" href="./" aria-label="宇智速首頁">
+        <img src="assets/logo-192.png" alt="宇智速 Logo" width="38" height="38" />
+        <span>宇智速<small>YZSU AI STUDIO</small></span>
+      </a>
+      <nav class="nav" aria-label="主要選單">
+        <a href="#lab">免費小工具</a>
+        <a href="#works">實戰作品</a>
+        <a href="#services">服務與合作</a>
+        <a href="#contact">許願與聯絡</a>
+      </nav>
+      <span class="visit-pill" data-visit-wrap>👀 累積造訪 <b data-visit-total>0</b> 人次</span>
+      <button class="btn btn-ink btn-sm btn-wish sheen" type="button" data-open-sheet="wish">💬 許願／洽談</button>
+      <button class="burger" type="button" aria-label="打開選單" aria-expanded="false" aria-controls="mnav"><span></span><span></span><span></span></button>
     </div>
   </header>
+  <nav class="mnav" id="mnav" aria-label="手機選單">
+    <a href="#lab">🧪 免費小工具 <span>→</span></a>
+    <a href="#works">🛠️ 實戰作品 <span>→</span></a>
+    <a href="#services">🤝 服務與合作 <span>→</span></a>
+    <a href="#contact">💬 許願與聯絡 <span>→</span></a>
+    <button type="button" data-open-sheet="wish">💬 許願／洽談 <span>＋</span></button>
+  </nav>
 
-  <div class="drawer-overlay" id="drawer-overlay" aria-hidden="true"></div>
-  <aside class="drawer" id="side-drawer" role="dialog" aria-modal="true" aria-label="網站選單" aria-hidden="true">
-    <div class="drawer-head">
-      <div class="drawer-brand">
-        <span class="brand-cn">宇智速</span>
-        <span class="brand-en">YZSU</span>
+  <main id="main">
+    <!-- ===== Hero ===== -->
+    <section class="hero" aria-label="宇智速介紹">
+      <div class="wrap">
+        <div class="hero-panel">
+          <div class="hero-copy">
+            <span class="eyebrow"><i></i><span data-scramble>YZSU · 宇智速 AI 工作室</span></span>
+            <h1>宇智速<span class="tag">你的方式不用改，<em>讓電腦配合你。</em></span></h1>
+            <p class="typer" aria-live="polite"><span class="tw" data-typer='["不用改習慣，讓電腦配合你","從一句話，做到能點的網址","小店工具・AI 客服・免費小 App"]'>不用改習慣，讓電腦配合你</span><span class="caret" aria-hidden="true"></span></p>
+            <ul class="stats" aria-label="即時數據">
+              <li class="stat" data-visit-wrap hidden>👀 累積造訪人次 <b data-visit-total>0</b><small data-visit-today></small></li>
+              <li class="stat">🚀 已上線實戰專案 <b data-scramble-num>5+</b></li>
+              <li class="stat">🧪 免費小工具 <b style="font-size:14px">持續進化中</b></li>
+            </ul>
+            <div class="cta-row">
+              <a class="btn btn-lime beam sheen" href="https://yzsueuudpwos-lab.github.io/focus/" target="_blank" rel="noopener">✨ 免費試玩：小步前進（拖延症救星）</a>
+              <button class="btn btn-ghost" type="button" data-open-sheet="talk">💬 跟我說你想做什麼</button>
+            </div>
+          </div>
+          <a class="hero-feature beam" href="https://yzsueuudpwos-lab.github.io/focus/" target="_blank" rel="noopener" aria-label="免費試玩小步前進">
+            <span class="float-chip c1">✅ 3 分鐘一小步</span>
+            <span class="float-chip c2">📲 加入主畫面就能用</span>
+            <div class="ft-top">
+              <span class="badge-free sheen auto-sheen">🎁 免費體驗小工具</span>
+              <span class="ft-status">● 已公開上線</span>
+            </div>
+            <div class="phone"><img src="assets/v2/focus-app.webp" alt="小步前進 App 主畫面：今天的小步驟與時間軸" width="520" height="780" fetchpriority="high" /></div>
+            <div class="ft-meta"><div><strong>小步前進｜拖延症救星</strong><span>免下載・無廣告・不用註冊</span></div><span aria-hidden="true" style="font-size:22px">↗</span></div>
+          </a>
+        </div>
       </div>
-      <button type="button" class="drawer-close" id="drawer-close" aria-label="關閉選單">✕</button>
+    </section>
+
+    <!-- ===== Marquee ===== -->
+    <div class="marquee" aria-label="宇智速能做的事">
+      <div class="mq-row"><div class="mq-track">
+        <div class="mq-g"><span class="mq-item"><i>🧾</i>點餐收銀</span><span class="mq-item"><i>🏷️</i>熱感應條碼貼紙</span><span class="mq-item"><i>👕</i>服飾進銷存</span><span class="mq-item"><i>💬</i>LINE AI 客服</span><span class="mq-item"><i>📊</i>AI 記帳報表</span><span class="mq-item"><i>⏱️</i>防拖延小工具</span><span class="mq-item"><i>🌐</i>客製化網站</span><span class="mq-item"><i>⚖️</i>秤重計價</span></div>
+        <div class="mq-g" aria-hidden="true"><span class="mq-item"><i>🧾</i>點餐收銀</span><span class="mq-item"><i>🏷️</i>熱感應條碼貼紙</span><span class="mq-item"><i>👕</i>服飾進銷存</span><span class="mq-item"><i>💬</i>LINE AI 客服</span><span class="mq-item"><i>📊</i>AI 記帳報表</span><span class="mq-item"><i>⏱️</i>防拖延小工具</span><span class="mq-item"><i>🌐</i>客製化網站</span><span class="mq-item"><i>⚖️</i>秤重計價</span></div>
+      </div></div>
+      <div class="mq-row rev"><div class="mq-track">
+        <div class="mq-g"><span class="mq-item"><i>📱</i>手機掃碼入庫</span><span class="mq-item"><i>🔄</i>官網商品自動同步</span><span class="mq-item"><i>📸</i>單據拍照整理</span><span class="mq-item"><i>🔔</i>新單提示音</span><span class="mq-item"><i>🖨️</i>出單列印</span><span class="mq-item"><i>✨</i>微互動手感</span><span class="mq-item"><i>🔐</i>Google 一鍵登入</span><span class="mq-item"><i>🙋</i>許願池</span></div>
+        <div class="mq-g" aria-hidden="true"><span class="mq-item"><i>📱</i>手機掃碼入庫</span><span class="mq-item"><i>🔄</i>官網商品自動同步</span><span class="mq-item"><i>📸</i>單據拍照整理</span><span class="mq-item"><i>🔔</i>新單提示音</span><span class="mq-item"><i>🖨️</i>出單列印</span><span class="mq-item"><i>✨</i>微互動手感</span><span class="mq-item"><i>🔐</i>Google 一鍵登入</span><span class="mq-item"><i>🙋</i>許願池</span></div>
+      </div></div>
     </div>
-    <nav class="drawer-nav" aria-label="主要選單">
-      <span class="drawer-ind" aria-hidden="true"></span>
-      <a href="#top" data-menu-link data-spy="top">首頁</a>
-      <div class="drawer-group">
-        <button type="button" class="drawer-acc" aria-expanded="false">服務<span class="drawer-chev" aria-hidden="true">▸</span></button>
-        <div class="drawer-sub-wrap">
-          <div class="drawer-sub">
-            <a href="#services" data-menu-link data-spy="services">服務項目</a>
-            <a href="#offers" data-menu-link data-spy="offers">給小店的三件事</a>
+
+    <!-- ===== 三張入口卡 ===== -->
+    <div class="wrap">
+      <div class="entries">
+        <a class="entry e1" href="#lab" data-reveal>
+          <div class="entry-art"><span class="blob"></span><span class="corner">免下載・直接玩</span><span class="big" aria-hidden="true">🧪</span></div>
+          <div class="entry-body"><h3>免費小工具實驗室</h3><p>點開就能用的小 App，手機加入主畫面天天用。</p><span class="go">去試玩 →</span></div>
+        </a>
+        <a class="entry e2" href="#works" data-reveal>
+          <div class="entry-art"><span class="blob"></span><span class="corner">5+ 實戰專案</span><span class="big" aria-hidden="true">🛠️</span></div>
+          <div class="entry-body"><h3>店家與實戰作品</h3><p>點餐、進銷存、條碼貼紙、AI 記帳，都在真實店家天天跑。</p><span class="go">看作品 →</span></div>
+        </a>
+        <a class="entry e3" href="#lab-board" data-reveal>
+          <div class="entry-art"><span class="blob"></span><span class="corner">即時排行</span><span class="big" aria-hidden="true">💬</span></div>
+          <div class="entry-body"><h3>許願池與客製合作</h3><p>免費許願新 App，或一對一討論你的店需要的系統。</p><span class="go">去許願 →</span></div>
+        </a>
+      </div>
+    </div>
+
+    <!-- ===== 免費小工具實驗室 ===== -->
+    <section class="sec" id="lab" aria-labelledby="lab-t">
+      <div class="wrap">
+        <div class="lab">
+          <div>
+            <div class="sec-head" data-reveal>
+              <div><span class="kicker">FREE LAB</span><h2 id="lab-t">🧪 宇智速免費小工具實驗室</h2></div>
+              <p>先做給大家免費用，用得順再慢慢長大。每一個小工具都是真的能點、能用的網址。</p>
+            </div>
+            <article class="lab-card spot" data-reveal>
+              <div class="phone"><img src="assets/v2/focus-app.webp" alt="小步前進 App 畫面" width="520" height="780" loading="lazy" /></div>
+              <div>
+                <span class="pill ok">🟢 免費公開・免下載・無廣告</span>
+                <h3>小步前進｜拖延症救星</h3>
+                <ul>
+                  <li>把大任務拆成 3–5 分鐘的小步驟，一次只看眼前這一步</li>
+                  <li>純繁體中文、字大好按，長輩小孩都看得懂</li>
+                  <li>不用註冊帳號，資料只存在你自己的手機</li>
+                  <li>加入手機主畫面，就像真的 App 一樣天天點開</li>
+                </ul>
+                <a class="btn btn-lime sheen" href="https://yzsueuudpwos-lab.github.io/focus/" target="_blank" rel="noopener">立即免費試玩 ↗</a>
+              </div>
+            </article>
           </div>
+          <aside class="board" id="lab-board" aria-labelledby="board-t" data-reveal>
+            <div class="board-h"><h3 id="board-t">🔥 許願池排行榜</h3><span data-board-status>即時更新</span></div>
+            <ol class="wishes" data-wishes aria-live="polite">
+              <li class="skel"></li><li class="skel"></li><li class="skel"></li><li class="skel"></li>
+            </ol>
+            <div class="board-f">
+              <small>想要哪個新 App？按 👍 幫它衝人氣，票多的先做！</small>
+              <button class="btn btn-ink btn-sm" type="button" data-open-sheet="wish">＋ 我要許願新 App</button>
+            </div>
+          </aside>
         </div>
       </div>
-      <div class="drawer-group">
-        <button type="button" class="drawer-acc" aria-expanded="false">作品與展示<span class="drawer-chev" aria-hidden="true">▸</span></button>
-        <div class="drawer-sub-wrap">
-          <div class="drawer-sub">
-            <a href="#works" data-menu-link data-spy="works">作品案例</a>
-            <a href="#news" data-menu-link data-spy="news">科技新知</a>
-            <a href="demo.html" data-menu-link>動效展示</a>
+    </section>
+
+    <!-- ===== 實戰作品 ===== -->
+    <section class="sec" id="works" aria-labelledby="works-t">
+      <div class="wrap">
+        <div class="sec-head" data-reveal>
+          <div><span class="kicker">REAL WORKS</span><h2 id="works-t">🛠️ 實戰作品集</h2></div>
+          <p>不是概念圖，是每天在真實店家裡跑的系統。滑過卡片看看細節。</p>
+        </div>
+        <div class="works">
+          <article class="work wide" data-reveal><div class="tilt spot"><span class="glare"></span>
+            <div class="work-art"><span class="pill ok">🟢 已上線</span><img src="assets/v2/lianyuan.webp" alt="蓮緣素食餐坊點餐網站畫面" width="960" height="600" loading="lazy" /></div>
+            <div class="work-body"><h3>蓮緣素食餐坊｜點餐與秤重收銀系統</h3><p>客人手機點餐、櫃台秤重自動算價、新單提示音與出單列印，照店裡原本的流程做。</p>
+              <div class="tags"><span>手機點餐</span><span>秤重計價</span><span>出單列印</span></div>
+              <a class="work-link" href="https://yzsueuudpwos-lab.github.io/lianyuan" target="_blank" rel="noopener">看線上網站 ↗</a></div>
+          </div></article>
+          <article class="work wide" data-reveal><div class="tilt spot"><span class="glare"></span>
+            <div class="work-art"><span class="pill lock">🔒 店家使用中</span><div class="art-label"><img src="assets/v2/barcode-label.webp" alt="熱感應條碼貼紙範例：品名、價格、尺碼與條碼" width="456" height="345" loading="lazy" /></div></div>
+            <div class="work-body"><h3>BABYAUNT 服飾店｜進銷存＋熱感應條碼貼紙系統</h3><p>手機掃碼入庫與銷售、官網商品自動同步，條碼貼紙排成店家吊牌格式，電腦直印或匯出 PDF。</p>
+              <div class="tags"><span>掃碼入庫</span><span>官網同步</span><span>條碼貼紙直印</span><span>PDF 匯出</span></div></div>
+          </div></article>
+          <article class="work" data-reveal><div class="tilt spot"><span class="glare"></span>
+            <div class="work-art"><span class="pill ok">🟢 實戰運作中</span><div class="art-chat" aria-hidden="true"><span class="bub u">請問今天有營業嗎？</span><span class="bub b">有喔！今天 11:00–20:00，要幫你先留位嗎？😊</span><span class="bub n">🔔 已整理重點通知老闆</span></div></div>
+            <div class="work-body"><h3>LINE 24H AI 客服系統</h3><p>半夜也能先接住客人的常見問題，整理重點通知老闆；重要決定一律留給本人確認。</p>
+              <div class="tags"><span>24 小時</span><span>重點通知</span><span>真人把關</span></div></div>
+          </div></article>
+          <article class="work" data-reveal><div class="tilt spot"><span class="glare"></span>
+            <div class="work-art"><span class="pill lock">🔒 內部實戰</span><div class="art-report" aria-hidden="true"><div class="rp"><small>本月收入</small><b>128,600</b></div><div class="rp"><small>本月支出</small><b>76,240</b></div><div class="rp bars"><i style="height:40%"></i><i style="height:65%"></i><i style="height:50%"></i><i style="height:85%"></i><i style="height:60%"></i><i style="height:95%"></i><i style="height:72%"></i></div></div></div>
+            <div class="work-body"><h3>AI 記帳與多帳本報表</h3><p>單據拍照自動整理，照你原本習慣的格式出報表。（僅做線上整理與報表，不提供報稅）</p>
+              <div class="tags"><span>拍照整理</span><span>多帳本</span><span>習慣格式</span></div></div>
+          </div></article>
+          <article class="work" data-reveal><div class="tilt spot"><span class="glare"></span>
+            <div class="work-art"><span class="pill play">✨ 可動手玩</span><img src="assets/v2/demo.webp" alt="宇智速微互動動效展示頁" width="960" height="600" loading="lazy" /></div>
+            <div class="work-body"><h3>宇智速微互動動效展示</h3><p>按鈕回彈、跟手波紋、打勾一筆畫出…每一個手感都能親手點點看。</p>
+              <div class="tags"><span>微互動</span><span>動效</span><span>手感</span></div>
+              <a class="work-link" href="./demo.html">進去玩玩看 →</a></div>
+          </div></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 服務 ===== -->
+    <section class="sec" id="services" aria-labelledby="svc-t">
+      <div class="wrap">
+        <div class="sec-head" data-reveal>
+          <div><span class="kicker">SERVICES</span><h2 id="svc-t">我們幫你做什麼</h2></div>
+          <p>從小吃店、素食店到服飾店，照你現在的做法量身打造，不用為了系統改習慣。</p>
+        </div>
+        <div class="svcs">
+          <article class="svc spot" data-reveal><div class="ic">🧾</div><h3>客製點餐與收銀</h3><p>手機點餐、櫃台收銀、秤重計價、出單列印，照店裡的流程做。</p></article>
+          <article class="svc spot" data-reveal><div class="ic">🏷️</div><h3>進銷存與條碼貼紙</h3><p>掃碼入庫、銷售扣庫存，熱感應條碼貼紙直接印、也能匯出 PDF。</p></article>
+          <article class="svc spot" data-reveal><div class="ic">💬</div><h3>LINE AI 客服</h3><p>24 小時先接住常見問題，重點整理好通知你，重要的事你來決定。</p></article>
+          <article class="svc spot" data-reveal><div class="ic">📊</div><h3>AI 記帳與報表整理</h3><p>單據拍照就整理，照你原本的格式出報表，月底不用再熬夜。<span class="note">僅做線上整理與報表，不提供報稅</span></p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 怎麼合作 ===== -->
+    <section class="sec" id="how" aria-labelledby="how-t">
+      <div class="wrap">
+        <div class="sec-head" data-reveal>
+          <div><span class="kicker">HOW IT WORKS</span><h2 id="how-t">怎麼合作？5 步就上線</h2></div>
+          <p>先看到真的能點的東西，再決定要不要繼續，沒有黑箱。</p>
+        </div>
+        <ol class="steps">
+          <li class="step" data-reveal><h3>傳訊息說需求</h3><p>用你自己的話講就好，不用懂任何技術名詞。</p></li>
+          <li class="step" data-reveal><h3>逐項透明報價</h3><p>每一項做什麼、多少錢清清楚楚，沒有黑箱套餐。</p></li>
+          <li class="step" data-reveal><h3>先做能點的網址</h3><p>先給你一個真的能點、能試的網址，看了再說。</p></li>
+          <li class="step" data-reveal><h3>改到滿意</h3><p>照你實際使用的感覺一起調整，直到順手為止。</p></li>
+          <li class="step" data-reveal><h3>上線才收費</h3><p>小店也可以先免費試用 30 天，合用再繼續。</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===== 許願與聯絡 ===== -->
+    <section class="sec" id="contact" aria-labelledby="contact-t">
+      <div class="wrap">
+        <div class="cta-panel" data-reveal>
+          <div>
+            <span class="kicker" style="color:#4c1d95">LET'S TALK</span>
+            <h2 id="contact-t">想要一個什麼樣的工具？<br />跟宇智速說說看。</h2>
+            <p>許願一個免費小 App，或聊聊你的店需要的系統，都歡迎。看到訊息會盡快回覆你。</p>
           </div>
-        </div>
-      </div>
-      <a href="#how" data-menu-link data-spy="how">怎麼合作</a>
-      <a href="#pricing" data-menu-link data-spy="pricing">價目</a>
-      <a href="#how" data-menu-link class="is-cta" data-spy="how">免費試用 30 天</a>
-      <a href="#line" data-menu-link data-spy="line">聯絡我們</a>
-    </nav>
-    <div class="drawer-foot">MENU</div>
-  </aside>
-
-  <main id="top">
-    <section class="hero">
-      <div class="wrap">
-        <div class="hero-copy">
-        <p class="hero-kicker"><span class="dot" aria-hidden="true"></span>一人工作室 · 台北</p>
-        <h1 class="hero-title">宇智速</h1>
-        <p class="hero-tag">你的方式不用改，讓電腦配合你</p>
-        <p class="hero-sub">幫小吃店、素食店做客製點餐收銀、LINE 客服，還有 AI 記帳與報表。從一則訊息，做到一個真的能點的網址。</p>
-        <div class="hero-cta">
-          <a class="btn btn-primary" href="https://line.me/R/ti/p/@551nbgfj" target="_blank" rel="noopener">加 LINE 問看看</a>
-          <a class="btn btn-ghost" href="#how">免費試用 30 天</a>
-        </div>
-        <ul class="hero-spec">
-          <li><span>點餐收銀</span><b>依店家流程客製</b></li>
-          <li><span>LINE 客服</span><b>先接住常見問題</b></li>
-          <li><span>記帳報表</span><b>照你原本的格式</b></li>
-        </ul>
-        </div>
-
-        <figure class="hero-visual">
-          <div class="shot">
-            <img src="assets/works/lianyuan-hero-desktop.webp" width="1280" height="800" alt="蓮緣素食餐坊點餐網站首頁實際畫面，有便當照片與訂購步驟">
+          <div class="cta-side">
+            <button class="btn btn-ink sheen" type="button" data-open-sheet="wish">🙋 免費許願新 App</button>
+            <button class="btn btn-line" type="button" data-open-sheet="talk">🤝 洽談客製合作</button>
+            <a class="mail" href="mailto:yzsu.studio@gmail.com">✉️ yzsu.studio@gmail.com</a>
           </div>
-          <figcaption>
-            <span>作品：蓮緣素食餐坊｜點餐網站，實際畫面</span>
-            <a class="text-link" href="https://yzsueuudpwos-lab.github.io/lianyuan/" target="_blank" rel="noopener noreferrer">打開網站 ↗</a>
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section class="sec" id="about" aria-label="工作室介紹">
-      <div class="wrap">
-        <div class="section-intro studio-grid">
-            <span class="eyebrow">STUDIO</span>
-            <h2 class="h2">一個人，加上 AI。</h2>
-            <p class="lede">宇智速是一個人＋AI 的小工作室：聽你現在怎麼做、寫程式、調整到能用、幫你上線，都自己來。AI 幫我畫草稿、寫程式、找錯字；每一個決定，仍然由我負責。</p>
-            <p class="lede">傳統做法先保留，再用電腦把重複的事變輕鬆。小店可以先免費開始，等生意比較穩定了，再一起談怎麼收費。</p>
-            <p class="lede">點餐收銀、LINE 客服、記帳報表。只做線上整理與報表，不提供報稅。</p>
-        </div>
-        <div class="promise">
-          <p class="promise-big">做到滿意，上線才收費。</p>
-          <p class="promise-small">依需求逐項報價。做之前，先把要做的項目和費用一項一項講清楚。</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="sec" id="services">
-      <div class="wrap">
-        <div class="section-intro">
-        <span class="eyebrow">SERVICES</span>
-        <h2 class="h2">我們幫你做什麼</h2>
-        <p class="lede">客人好點、店員好管。帳目也照你習慣的格式來看。</p>
-        </div>
-        <div class="svc-list">
-          <article class="svc">
-            <div class="svc-no">01</div>
-            <h3>點餐收銀系統</h3>
-            <div>
-              <p>幫小吃店、素食店依店家流程客製點餐系統與後台。</p>
-              <ul>
-                <li>客人線上點餐</li>
-                <li>後台管理與預覽</li>
-                <li>照你店裡的習慣調整</li>
-              </ul>
-            </div>
-          </article>
-          <article class="svc">
-            <div class="svc-no">02</div>
-            <h3>LINE 客服</h3>
-            <div>
-              <p>用 LINE 客服自動回覆常見問題，並把客人需求整理成重點留給你。</p>
-              <ul>
-                <li>24 小時先接住客人</li>
-                <li>整理詢問重點</li>
-                <li>需要時再轉給你處理</li>
-              </ul>
-            </div>
-          </article>
-          <article class="svc">
-            <div class="svc-no">03</div>
-            <h3>AI 記帳與報表</h3>
-            <div>
-              <p>用 AI 記帳，照你原本的單據和報表格式來設計，不用改掉習慣的做法。</p>
-              <ul>
-                <li>你要什麼報表就呈現什麼</li>
-                <li>單據格式照你的來</li>
-                <li>對帳與結算更輕鬆</li>
-              </ul>
-            </div>
-          </article>
-          <article class="svc">
-            <div class="svc-no">04</div>
-            <h3>線上幫你做帳</h3>
-            <div>
-              <p>單據拍照傳過來，我們幫你整理成你要的報表。只做線上整理與報表，不提供報稅。</p>
-              <ul>
-                <li>單據拍照上傳即可</li>
-                <li>整理成你要的報表格式</li>
-                <li>帳目亂了幫你理清楚</li>
-              </ul>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="sec" id="works">
-      <div class="wrap">
-        <div class="section-intro">
-        <span class="eyebrow">WORKS</span>
-        <h2 class="h2">先看實際做過的。</h2>
-        <p class="lede">畫面都是網站本身的截圖，網址都可以點進去看。</p>
-        </div>
-
-        <article class="work">
-          <p class="work-meta">01 — 點餐網站 · 已上線</p>
-          <h3>蓮緣素食餐坊</h3>
-          <p class="quote">為素食店依店家流程客製的線上點餐與後台，客人好點、店員好管。</p>
-          <p class="body">客人可以看餐盒、選份量、填資料，再用 LINE 或電話送出。店家忙的時候，網站會先說明今天是否接單，也可以先預訂其他日期。</p>
-          <ul class="work-specs">
-            <li>線上點餐</li>
-            <li>餐盒照片與價格</li>
-            <li>自取或外送</li>
-            <li>手機也能用</li>
-          </ul>
-          <a class="text-link" href="https://yzsueuudpwos-lab.github.io/lianyuan/" target="_blank" rel="noopener noreferrer">yzsueuudpwos-lab.github.io/lianyuan ↗</a>
-          <div class="work-stage has-phone">
-            <div class="browser">
-              <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></div>
-              <img src="assets/works/lianyuan-meals-desktop.webp" width="1280" height="800" alt="蓮緣素食餐坊點餐網站桌機畫面：人氣餐盒與價格">
-            </div>
-            <div class="phone">
-              <img src="assets/works/lianyuan-meals-phone.webp" width="390" height="844" alt="蓮緣素食餐坊點餐網站手機畫面">
-            </div>
-          </div>
-        </article>
-
-        <article class="work">
-          <p class="work-meta">02 — 動效展示 · 可點進去玩</p>
-          <h3>宇智速動效展示</h3>
-          <p class="quote">按鈕、勾選、清單，都可以親手點看看。</p>
-          <p class="body">這是官網裡的展示頁，用來試各種小互動。適合用在點餐完成、出貨清單這類實際流程。</p>
-          <a class="text-link" href="demo.html">yzsueuudpwos-lab.github.io/yzsu/demo.html ↗</a>
-          <div class="work-stage has-phone">
-            <div class="browser">
-              <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></div>
-              <img src="assets/works/demo-desktop.webp" width="1280" height="800" alt="宇智速動效展示頁桌機實際畫面">
-            </div>
-            <div class="phone">
-              <img src="assets/works/demo-phone.webp" width="390" height="844" alt="宇智速動效展示頁手機實際畫面">
-            </div>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="sec" id="how">
-      <div class="wrap">
-        <div class="section-intro">
-        <span class="eyebrow">PROCESS</span>
-        <h2 class="h2">從聊天到上線。</h2>
-        <p class="lede">不用先寫規格書，也不用懂程式。一則訊息，五道工序。</p>
-        </div>
-        <div class="ticket">
-          <p><strong>合作單</strong></p>
-          <p>委託人：你　製作：宇智速　付款：上線後</p>
-        </div>
-        <div class="steps">
-          <article class="step">
-            <div class="step-no">工序 01</div>
-            <h3>傳訊息</h3>
-            <p>在 LINE 或 Email 說說想做什麼。有現在用的菜單、單據或報表更好，沒有也沒關係。</p>
-          </article>
-          <article class="step">
-            <div class="step-no">工序 02</div>
-            <h3>逐項報價</h3>
-            <p>要哪些功能、每一項多少錢，先列清楚，沒有說不清楚的套餐價。</p>
-          </article>
-          <article class="step">
-            <div class="step-no">工序 03</div>
-            <h3>先做能點的版本</h3>
-            <p>不是只給設計圖，而是一個你可以用手機打開、真的點得下去的網址。</p>
-          </article>
-          <article class="step">
-            <div class="step-no">工序 04</div>
-            <h3>改到滿意</h3>
-            <p>在說好的範圍內一起調整：字、圖、流程、後台怎麼操作。</p>
-          </article>
-          <article class="step">
-            <div class="step-no">工序 05</div>
-            <h3>上線才收費</h3>
-            <p>系統正式上線、你確認沒問題，才付款。小店也可以先免費試用 30 天，確認合用再繼續。</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="sec" id="pricing">
-      <div class="wrap">
-        <div class="section-intro">
-        <span class="eyebrow">PRICING</span>
-        <h2 class="h2">價目，一項一項列。</h2>
-        <p class="price-note">下面這張是「討論用例子」，用來讓你先看會怎麼報價。除了已經寫在舊官網的合作方式，金額都還沒定，標了「示意價，待確認」。不會先收一筆再說。</p>
-        </div>
-        <table class="price-table">
-          <thead>
-            <tr>
-              <th>項目</th>
-              <th>內容</th>
-              <th>金額</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="item">基本</td>
-              <td>點餐＋出單</td>
-              <td><span class="pending">示意價，待確認</span></td>
-            </tr>
-            <tr>
-              <td class="item">完整</td>
-              <td>再加秤重收銀（只給秤重自助餐）</td>
-              <td><span class="pending">示意價，待確認</span></td>
-            </tr>
-            <tr>
-              <td class="item">陪跑</td>
-              <td>幫你裝好並教怎麼用</td>
-              <td><span class="pending">示意價，待確認</span></td>
-            </tr>
-            <tr>
-              <td class="item">LINE 客服</td>
-              <td>自動回覆常見問題，並整理詢問重點</td>
-              <td><span class="pending">示意價，待確認</span></td>
-            </tr>
-            <tr>
-              <td class="item">AI 記帳與報表</td>
-              <td>照你原本的單據和報表格式來設計</td>
-              <td><span class="pending">示意價，待確認</span></td>
-            </tr>
-            <tr>
-              <td class="item">線上記帳整理</td>
-              <td>單據拍照，整理成你要的報表；不提供報稅</td>
-              <td><span class="pending">示意價，待確認</span></td>
-            </tr>
-          </tbody>
-        </table>
-        <div class="confirmed">
-          <h3>已經寫在官網上、可以先算數的部分</h3>
-          <ul>
-            <li>可先免費試用 30 天</li>
-            <li>小店可以先免費開始，等生意比較穩定了，再一起談怎麼收費</li>
-            <li>做到滿意，上線才收費</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <section class="sec" id="offers">
-      <div class="wrap">
-        <div class="section-intro">
-        <span class="eyebrow">FOR SHOPS</span>
-        <h2 class="h2">給小店的三件事</h2>
-        <p class="lede">線上 AI 記帳、每天幫你整理，還有 LINE 客服提醒。重要的決定都留給你自己按確認。</p>
-        </div>
-        <div class="offer-grid">
-          <article class="offer">
-            <div class="n">01</div>
-            <h3>幫你找出漏收、漏記的錢</h3>
-            <p>線上記帳不只是把帳記下來。我們會幫你看看，有沒有該收卻還沒收到的錢，或是做了卻沒記進去的帳。只做線上整理與報表，不提供報稅。</p>
-          </article>
-          <article class="offer">
-            <div class="n">02</div>
-            <h3>小店方案</h3>
-            <p>每天幫你整理摘要、準備回覆草稿，再加簡單記帳。重要的事都留給老闆自己按確認。小店可以先免費開始，等生意比較穩定了，再一起談怎麼收費。</p>
-          </article>
-          <article class="offer">
-            <div class="n">03</div>
-            <h3>LINE 客服也可以加提醒</h3>
-            <p>除了自動回覆常見問題，還可以加上預約提醒或前一天提醒，以及該收款時的催款通知。</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="sec" id="news">
-      <div class="wrap">
-        <div class="section-intro">
-        <span class="eyebrow">NEWS</span>
-        <h2 class="h2">科技新知</h2>
-        </div>
-        <div class="news-placeholder">
-          <p>即將推出：AI、手機與新科技，用老闆聽得懂的話解說</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="sec" id="line">
-      <div class="wrap">
-        <div class="contact-panel">
-          <span class="eyebrow">CONTACT</span>
-          <h2 class="h2">下一件，是你的。</h2>
-          <p>不用先寫規格，也不用懂程式。加 LINE 說說現在怎麼做就好。AI 會幫你留下需求重點，也會請你列出目前與每月要出的報表。</p>
-          <div class="contact-actions">
-            <a class="btn btn-primary" href="https://line.me/R/ti/p/@551nbgfj" target="_blank" rel="noopener">加 LINE 問看看</a>
-            <a class="btn btn-ghost" href="mailto:yzsu.studio@gmail.com">寫信給我們</a>
-          </div>
-          <a class="email-link" href="mailto:yzsu.studio@gmail.com">yzsu.studio@gmail.com</a>
         </div>
       </div>
     </section>
   </main>
 
   <footer>
-    <div class="wrap footer-inner">
-      <div>© 2026 宇智速 AI 工作室　LINE @551nbgfj</div>
-      <div class="footer-en">YZSU</div>
+    <div class="wrap ft">
+      <a class="brand" href="./"><img src="assets/logo-192.png" alt="" width="30" height="30" style="width:30px;height:30px;border-radius:9px" /><span>宇智速 AI 工作室</span></a>
+      <a href="mailto:yzsu.studio@gmail.com">yzsu.studio@gmail.com</a>
+      <span class="ft-badge" data-visit-wrap>👀 累積造訪 <b data-visit-total>0</b> 人次</span>
+      <a href="./demo.html">動效展示</a>
+      <a href="#top">回到頂部 ↑</a>
+      <span>© 2026 宇智速 YZSU</span>
     </div>
   </footer>
+  <button class="totop" type="button" aria-label="回到頂部">↑</button>
 
-  <script src="assets/nav.js"></script>
+  <!-- ===== 分段式底部抽屜 ===== -->
+  <div class="scrim" data-scrim></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t" aria-hidden="true" data-sheet>
+    <div class="grab" data-grab title="上拉展開"><i></i></div>
+    <div class="sheet-h"><h3 id="sheet-t">💬 許願與洽談</h3><button class="x" type="button" aria-label="關閉" data-close-sheet>✕</button></div>
+    <div class="seg" data-tab="wish" role="tablist">
+      <span class="ind"></span>
+      <button type="button" role="tab" data-tab-btn="wish" aria-selected="true">🙋 許願新 App</button>
+      <button type="button" role="tab" data-tab-btn="talk" aria-selected="false">🤝 洽談合作</button>
+    </div>
+    <div class="sheet-b">
+      <div class="tabp" data-tab-panel="wish">
+        <form data-wish-form novalidate>
+          <div class="fld"><label for="w-title">想要什麼 App？</label><input id="w-title" name="title" maxlength="60" placeholder="例如：給長輩用的大字體備忘錄" required /></div>
+          <div class="fld"><label for="w-content">它要幫你解決什麼？（選填）</label><textarea id="w-content" name="content" maxlength="1000" placeholder="說說你平常遇到的麻煩，越生活越好！"></textarea></div>
+          <div class="fld"><label for="w-nick">暱稱（選填）</label><input id="w-nick" name="nickname" maxlength="30" placeholder="怎麼稱呼你？" /></div>
+          <div class="fld"><label for="w-contact">Email 或 LINE（選填，做好通知你）</label><input id="w-contact" name="contact" maxlength="120" placeholder="想收到通知再填" /></div>
+          <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <p class="form-msg" data-form-msg role="status"></p>
+          <button class="btn btn-lime sheen" type="submit">送出許願 ✨</button>
+        </form>
+        <div class="done" data-done>
+          <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45"/><path d="M30 52 l14 14 l27 -30"/></svg>
+          <h4>收到你的許願了！</h4>
+          <p>審核後就會出現在排行榜，票數高的會優先動工 🙌</p>
+          <button class="btn btn-line" type="button" data-again>再許一個願</button>
+        </div>
+      </div>
+      <div class="tabp" data-tab-panel="talk" hidden>
+        <div class="talk-list">
+          <div class="talk-item"><span style="font-size:24px">✉️</span><div><b>寫信給宇智速</b><span>把你的店、現在怎麼做、最困擾的地方寫下來，我們會回覆你。</span></div></div>
+          <div class="talk-item"><span style="font-size:24px">🧾</span><div><b>逐項透明報價</b><span>先聊清楚再報價，每一項都寫明白，沒有黑箱套餐。</span></div></div>
+          <div class="talk-item"><span style="font-size:24px">🎁</span><div><b>小店先免費試用 30 天</b><span>先做出真的能點的網址，合用再繼續。</span></div></div>
+        </div>
+        <p style="margin:16px 0 10px"><a class="btn btn-ink sheen" href="mailto:yzsu.studio@gmail.com?subject=%E6%83%B3%E8%B7%9F%E5%AE%87%E6%99%BA%E9%80%9F%E8%81%8A%E8%81%8A">✉️ 寫信洽談：yzsu.studio@gmail.com</a></p>
+        <button class="btn btn-line" type="button" data-tab-btn="wish">或先免費許願一個 App →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/v2/site.js?v=20261203" defer></script>
 </body>
 </html>
