@@ -316,4 +316,97 @@
       .then(function () { btn.disabled = false; btn.textContent = '送出許願 ✨'; });
   });
   $('[data-again]').addEventListener('click', function () { done.classList.remove('is-on'); form.style.display = ''; $('#w-title').focus(); });
+
+  /* ---------- 視差 Parallax（無 scroll-timeline 時才用 JS） ---------- */
+  var HAS_SCROLL_TL = false;
+  try { HAS_SCROLL_TL = !!(window.CSS && CSS.supports && CSS.supports('animation-timeline', 'scroll()')); } catch (e) {}
+  if (HAS_SCROLL_TL) document.documentElement.classList.add('has-scroll-timeline');
+  if (!RM && !HAS_SCROLL_TL) {
+    var layers = $$('[data-parallax]');
+    var pTick = false;
+    var isNarrow = window.matchMedia && window.matchMedia('(max-width:680px)').matches;
+    function applyPara() {
+      pTick = false;
+      var y = window.scrollY || 0, cap = isNarrow ? 48 : 96;
+      layers.forEach(function (el) {
+        var f = parseFloat(el.getAttribute('data-parallax')) || 0.2;
+        if (isNarrow) f *= 0.6;
+        var dy = y * f;
+        if (dy > cap) dy = cap;
+        if (dy < 0) dy = 0;
+        el.style.transform = 'translate3d(0,' + dy.toFixed(1) + 'px,0)';
+      });
+    }
+    window.addEventListener('scroll', function () {
+      if (!pTick) { pTick = true; requestAnimationFrame(applyPara); }
+    }, { passive: true });
+    applyPara();
+  }
+
+  /* ---------- 滾動敘事 Scroll Storytelling ---------- */
+  (function initStory() {
+    var root = $('[data-story]');
+    if (!root) return;
+    var canSticky = false;
+    try {
+      var test = document.createElement('div');
+      test.style.position = 'sticky';
+      canSticky = test.style.position === 'sticky';
+    } catch (e) {}
+    if (RM || !canSticky) return;
+    root.removeAttribute('hidden');
+    document.documentElement.classList.add('story-on');
+    var pin = $('.story-pin', root);
+    var sticky = $('.story-sticky', root);
+    var slides = $$('.story-step', root);
+    var figs = $$('.story-fig', root);
+    var dots = $$('.story-dots button', root);
+    var n = slides.length;
+    pin.style.setProperty('--n', n);
+    var current = -1;
+    function setStep(i) {
+      if (i < 0) i = 0;
+      if (i > n - 1) i = n - 1;
+      if (i === current) return;
+      current = i;
+      slides.forEach(function (el, k) {
+        var on = k === i;
+        el.classList.toggle('is-on', on);
+        el.setAttribute('aria-hidden', on ? 'false' : 'true');
+      });
+      figs.forEach(function (el, k) {
+        var on = k === i;
+        el.classList.toggle('is-on', on);
+        el.setAttribute('aria-hidden', on ? 'false' : 'true');
+      });
+      dots.forEach(function (el, k) {
+        var on = k === i;
+        el.classList.toggle('is-on', on);
+        if (on) el.setAttribute('aria-current', 'step');
+        else el.removeAttribute('aria-current');
+      });
+    }
+    function update() {
+      var top = pin.getBoundingClientRect().top;
+      var range = pin.offsetHeight - sticky.offsetHeight;
+      if (range <= 0) { setStep(0); return; }
+      var p = (-top) / range;
+      if (p < 0) p = 0;
+      if (p > 1) p = 1;
+      setStep(Math.min(n - 1, Math.floor(p * n + 1e-4)));
+    }
+    var sTick = false;
+    window.addEventListener('scroll', function () {
+      if (!sTick) { sTick = true; requestAnimationFrame(function () { sTick = false; update(); }); }
+    }, { passive: true });
+    window.addEventListener('resize', update);
+    dots.forEach(function (btn, i) {
+      btn.addEventListener('click', function () {
+        var y = pin.getBoundingClientRect().top + (window.scrollY || 0);
+        var range = pin.offsetHeight - sticky.offsetHeight;
+        window.scrollTo({ top: y + range * ((i + 0.35) / n), behavior: 'smooth' });
+      });
+    });
+    update();
+  })();
 })();

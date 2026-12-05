@@ -96,10 +96,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/v2/site.css?v=20261204-linecs" />
+  <link rel="stylesheet" href="assets/v2/site.css?v=20261205-story" />
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
+  <div class="page-bg" aria-hidden="true">
+    <span class="page-orb o-a" data-parallax="0.16"></span>
+    <span class="page-orb o-b" data-parallax="0.28"></span>
+  </div>
   <a class="skip" href="#main">跳到主要內容</a>
 
   <header class="hdr" id="top">
@@ -136,6 +140,11 @@
     <section class="hero" aria-label="宇智速介紹">
       <div class="wrap">
         <div class="hero-panel">
+          <div class="hero-bg" aria-hidden="true">
+            <span class="hero-orb hero-orb-purple" data-parallax="0.22"></span>
+            <span class="hero-orb hero-orb-lime" data-parallax="0.36"></span>
+            <span class="hero-dots" data-parallax="0.10"></span>
+          </div>
           <div class="hero-copy">
             <span class="eyebrow"><i></i><span data-scramble>YZSU · 宇智速 AI 工作室</span></span>
             <h1>宇智速<span class="tag">你的方式不用改，<em>讓電腦配合你。</em></span></h1>
@@ -243,9 +252,83 @@
       <div class="wrap">
         <div class="sec-head" data-reveal>
           <div><span class="kicker">REAL WORKS</span><h2 id="works-t">🛠️ 實戰作品集</h2></div>
-          <p>不是概念圖，是每天在真實店家裡跑的系統。滑過卡片看看細節。</p>
+          <p class="works-lead-card">不是概念圖，是每天在真實店家裡跑的系統。滑過卡片看看細節。</p>
+          <p class="works-lead-story">不是概念圖，是每天在真實店家裡跑的系統。<span class="story-hint-d">往下捲，左邊文字換、右邊畫面跟著變。</span><span class="story-hint-m">往下捲，上面畫面跟下面說明會一起換。</span></p>
         </div>
-        <div class="works">
+      </div>
+      <div class="story" data-story hidden>
+        <div class="story-pin">
+          <div class="story-sticky">
+            <div class="wrap story-in">
+            <div class="story-copy">
+              <article class="story-step is-on" data-step="0">
+                <span class="story-idx">01 <i>/ 05</i></span>
+                <span class="pill ok">🟢 已上線</span>
+                <h3>蓮緣素食餐坊｜點餐與秤重收銀系統</h3>
+                <p>客人手機點餐、櫃台秤重自動算價、新單提示音與出單列印，照店裡原本的流程做。</p>
+                <div class="tags"><span>手機點餐</span><span>秤重計價</span><span>出單列印</span></div>
+                <a class="work-link" href="https://yzsueuudpwos-lab.github.io/lianyuan" target="_blank" rel="noopener">看線上網站 ↗</a>
+              </article>
+              <article class="story-step" data-step="1" aria-hidden="true">
+                <span class="story-idx">02 <i>/ 05</i></span>
+                <span class="pill lock">🔒 店家使用中</span>
+                <h3>BABYAUNT 服飾店｜進銷存＋熱感應條碼貼紙系統</h3>
+                <p>手機掃碼入庫與銷售、官網商品自動同步，條碼貼紙排成店家吊牌格式，電腦直印或匯出 PDF。</p>
+                <div class="tags"><span>掃碼入庫</span><span>官網同步</span><span>條碼貼紙直印</span><span>PDF 匯出</span></div>
+              </article>
+              <article class="story-step" data-step="2" aria-hidden="true">
+                <span class="story-idx">03 <i>/ 05</i></span>
+                <span class="pill ok">🟢 實戰運作中</span>
+                <h3>LINE 24H AI 客服系統</h3>
+                <p>半夜也能先接住客人的常見問題，整理重點通知老闆；重要決定一律留給本人確認。</p>
+                <div class="tags"><span>24 小時</span><span>重點通知</span><span>真人把關</span></div>
+              </article>
+              <article class="story-step" data-step="3" aria-hidden="true">
+                <span class="story-idx">04 <i>/ 05</i></span>
+                <span class="pill lock">🔒 內部實戰</span>
+                <h3>AI 記帳與多帳本報表</h3>
+                <p>單據拍照自動整理，照你原本習慣的格式出報表。（僅做線上整理與報表，不提供報稅）</p>
+                <div class="tags"><span>拍照整理</span><span>多帳本</span><span>習慣格式</span></div>
+              </article>
+              <article class="story-step" data-step="4" aria-hidden="true">
+                <span class="story-idx">05 <i>/ 05</i></span>
+                <span class="pill play">✨ 可動手玩</span>
+                <h3>宇智速微互動動效展示</h3>
+                <p>按鈕回彈、跟手波紋、打勾一筆畫出…每一個手感都能親手點點看。</p>
+                <div class="tags"><span>微互動</span><span>動效</span><span>手感</span></div>
+                <a class="work-link" href="./demo.html">進去玩玩看 →</a>
+              </article>
+            </div>
+            <div class="story-visual">
+              <figure class="story-fig is-on" data-step="0">
+                <img src="assets/v2/lianyuan.webp" alt="蓮緣素食餐坊點餐網站畫面" width="960" height="600" />
+              </figure>
+              <figure class="story-fig" data-step="1" aria-hidden="true">
+                <div class="art-label"><img src="assets/v2/barcode-label.webp" alt="熱感應條碼貼紙範例：品名、價格、尺碼與條碼" width="456" height="345" /></div>
+              </figure>
+              <figure class="story-fig" data-step="2" aria-hidden="true">
+                <div class="art-chat" aria-hidden="true"><span class="bub u">請問今天有營業嗎？</span><span class="bub b">有喔！今天 11:00–20:00，要幫你先留位嗎？😊</span><span class="bub n">🔔 已整理重點通知老闆</span></div>
+              </figure>
+              <figure class="story-fig" data-step="3" aria-hidden="true">
+                <div class="art-report" aria-hidden="true"><div class="rp"><small>本月收入</small><b>128,600</b></div><div class="rp"><small>本月支出</small><b>76,240</b></div><div class="rp bars"><i style="height:40%"></i><i style="height:65%"></i><i style="height:50%"></i><i style="height:85%"></i><i style="height:60%"></i><i style="height:95%"></i><i style="height:72%"></i></div></div>
+              </figure>
+              <figure class="story-fig" data-step="4" aria-hidden="true">
+                <img src="assets/v2/demo.webp" alt="宇智速微互動動效展示頁" width="960" height="600" />
+              </figure>
+            </div>
+            <div class="story-dots" role="tablist" aria-label="作品進度">
+              <button type="button" class="is-on" role="tab" aria-current="step" aria-label="第 1 件作品"></button>
+              <button type="button" role="tab" aria-label="第 2 件作品"></button>
+              <button type="button" role="tab" aria-label="第 3 件作品"></button>
+              <button type="button" role="tab" aria-label="第 4 件作品"></button>
+              <button type="button" role="tab" aria-label="第 5 件作品"></button>
+            </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="wrap">
+        <div class="works works-fallback">
           <article class="work wide" data-reveal><div class="tilt spot"><span class="glare"></span>
             <div class="work-art"><span class="pill ok">🟢 已上線</span><img src="assets/v2/lianyuan.webp" alt="蓮緣素食餐坊點餐網站畫面" width="960" height="600" loading="lazy" /></div>
             <div class="work-body"><h3>蓮緣素食餐坊｜點餐與秤重收銀系統</h3><p>客人手機點餐、櫃台秤重自動算價、新單提示音與出單列印，照店裡原本的流程做。</p>
@@ -391,6 +474,6 @@
     </div>
   </div>
 
-  <script src="assets/v2/site.js?v=20261203" defer></script>
+  <script src="assets/v2/site.js?v=20261205-story" defer></script>
 </body>
 </html>
