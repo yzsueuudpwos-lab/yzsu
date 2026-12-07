@@ -541,3 +541,8 @@ main,footer{position:relative;z-index:1}
   [data-parallax]{transform:none !important;animation:none !important}
   .story-step,.story-fig{transition:none;transform:none}
 }
+
+/* 20261207 價目表選單：中寬螢幕稍微收內距，避免五個選項擠到按鈕 */
+@media (min-width:901px) and (max-width:1180px){
+  .nav a{padding:8px 10px;font-size:14px}
+}

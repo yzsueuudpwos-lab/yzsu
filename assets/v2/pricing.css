@@ -1,0 +1,184 @@
+/* 宇智速官網｜網站價目表 */
+.price-hero{padding:18px 0 0}
+.price-hero-panel{
+  position:relative;overflow:hidden;
+  border-radius:36px;
+  background:
+    radial-gradient(900px 420px at 90% -20%,rgba(139,92,246,.35),transparent 60%),
+    radial-gradient(640px 360px at -10% 120%,rgba(184,241,53,.16),transparent 60%),
+    var(--ink);
+  color:#F4F1EA;
+  padding:clamp(32px,5vw,64px);
+  box-shadow:var(--shadow-lg);
+}
+.price-hero-panel::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);
+  background-size:22px 22px;
+  mask-image:linear-gradient(180deg,#000,transparent 80%);
+  -webkit-mask-image:linear-gradient(180deg,#000,transparent 80%);
+}
+.price-hero-copy{position:relative;z-index:1;max-width:720px}
+.price-hero h1{
+  margin:18px 0 12px;
+  font-size:clamp(32px,6vw,56px);
+  line-height:1.15;font-weight:900;letter-spacing:.01em;
+}
+.price-lead{
+  margin:0;max-width:36em;
+  font-size:clamp(16px,2vw,19px);
+  font-weight:600;color:#d8d3e0;line-height:1.7;
+}
+
+.price-sec{padding-top:clamp(28px,4vw,48px)}
+.price-stack{display:grid;gap:22px}
+
+.price-card{
+  border-radius:28px;
+  background:var(--card);
+  box-shadow:var(--shadow);
+  padding:26px 22px 22px;
+}
+.price-card h2{
+  margin:0 0 16px;
+  font-size:22px;font-weight:900;letter-spacing:.01em;
+}
+.price-card .kicker{margin-bottom:8px}
+
+.price-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.price-item{
+  margin:0;
+  padding:14px 16px;
+  border-radius:18px;
+  background:var(--paper);
+}
+.price-row{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:12px;
+}
+.price-name{
+  min-width:0;flex:1;
+  font-weight:800;font-size:16px;line-height:1.45;
+}
+.price-amt{
+  flex:none;
+  font-weight:900;font-size:16px;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  color:var(--ink);
+  letter-spacing:.01em;
+}
+.price-amt b{font-weight:900}
+.price-item .note{
+  display:block;margin-top:6px;
+  font-size:13px;font-weight:500;color:var(--muted);line-height:1.55;
+}
+
+.price-notes{
+  border-radius:28px;
+  background:var(--card);
+  box-shadow:var(--shadow);
+  padding:26px 22px 22px;
+}
+.price-notes h2{
+  margin:0 0 14px;
+  font-size:22px;font-weight:900;
+}
+.price-notes ol{
+  margin:0;padding:0;list-style:none;
+  display:grid;gap:10px;
+  counter-reset:n;
+}
+.price-notes li{
+  display:grid;
+  grid-template-columns:28px 1fr;
+  gap:10px;
+  padding:12px 14px;
+  border-radius:18px;
+  background:var(--paper);
+  font-weight:600;font-size:15px;line-height:1.65;color:var(--ink-2);
+}
+.price-notes li::before{
+  counter-increment:n;
+  content:counter(n);
+  width:28px;height:28px;margin-top:1px;
+  border-radius:50%;
+  display:grid;place-items:center;
+  background:var(--ink);color:var(--lime);
+  font-size:13px;font-weight:900;
+}
+.price-notes a{
+  color:var(--purple);font-weight:800;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+.price-notes a:hover{color:var(--ink)}
+.price-notes li > span{min-width:0}
+
+
+.price-cta{
+  border-radius:28px;
+  padding:clamp(24px,4vw,40px);
+  background:linear-gradient(120deg,var(--lime),#d9f98f 55%,#efe6ff);
+  display:grid;gap:14px;justify-items:center;text-align:center;
+}
+.price-cta p{
+  margin:0;max-width:28em;
+  font-weight:700;color:#3a3a2c;font-size:16px;
+}
+.price-cta .btn{min-width:min(100%,320px)}
+
+@media (min-width:900px){
+  .price-stack{
+    grid-template-columns:1fr 1fr;
+    align-items:start;
+  }
+  .price-notes,.price-cta{grid-column:1 / -1}
+  .price-card{padding:30px 28px 26px}
+  .price-item{padding:16px 18px}
+  .price-name{font-size:17px}
+  .price-amt{font-size:18px}
+}
+
+@media (max-width:680px){
+  .price-hero-panel{border-radius:28px;padding:28px 22px 26px}
+  .price-card,.price-notes,.price-cta{border-radius:24px}
+  .price-cta .btn{width:100%}
+}
+
+@media (hover:hover) and (pointer:fine){
+  .price-card,.price-notes{
+    transition:transform .5s var(--spring),box-shadow .3s;
+  }
+  .price-card:hover,.price-notes:hover{
+    transform:translateY(-4px);
+    box-shadow:var(--shadow-lg);
+  }
+}
+
+@media (prefers-reduced-motion:reduce){
+  .price-card,.price-notes{transition:none}
+  .price-card:hover,.price-notes:hover{transform:none}
+}
+
+@media (max-width:680px){
+  .price-break{display:block}
+}
+
+/* 手機：浮動「LINE 客服」與回到頂部不會擋住任一列（本頁專用） */
+@media (max-width:900px){
+  html{
+    scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+  .price-item,
+  .price-notes li{
+    scroll-margin-bottom:calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+  /* 單項（第二張卡）與說明底部留空，最後一列可捲到按鈕上方 */
+  .price-stack > .price-card:nth-child(2),
+  .price-notes{
+    padding-bottom:calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+}
