@@ -444,15 +444,11 @@
     </div>
     <div class="sheet-b">
       <div class="tabp" data-tab-panel="wish">
-        <form data-wish-form novalidate data-category="wish">
-          <div class="yzsu-cat" role="tablist" aria-label="留言類型" data-cat="wish" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 14px;border-radius:14px;background:rgba(120,120,128,.12)">
-            <button type="button" role="tab" data-cat-btn="wish" aria-selected="true" style="min-height:40px;border-radius:11px;font-weight:800;font-size:14px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12)">💡 許願／建議</button>
-            <button type="button" role="tab" data-cat-btn="collab" aria-selected="false" style="min-height:40px;border-radius:11px;font-weight:800;font-size:14px">🤝 合作洽談</button>
-          </div>
-          <div class="fld"><label for="w-title" data-cat-title>想要什麼 App？</label><input id="w-title" name="title" maxlength="60" placeholder="例如：給長輩用的大字體備忘錄" required /></div>
+        <form data-wish-form novalidate>
+          <div class="fld"><label for="w-title">想要什麼 App？</label><input id="w-title" name="title" maxlength="60" placeholder="例如：給長輩用的大字體備忘錄" required /></div>
           <div class="fld"><label for="w-content">它要幫你解決什麼？（選填）</label><textarea id="w-content" name="content" maxlength="1000" placeholder="說說你平常遇到的麻煩，越生活越好！"></textarea></div>
           <div class="fld"><label for="w-nick">暱稱（選填）</label><input id="w-nick" name="nickname" maxlength="30" placeholder="怎麼稱呼你？" /></div>
-          <div class="fld"><label for="w-contact" data-cat-contact>Email 或 LINE（選填，做好通知你）</label><input id="w-contact" name="contact" maxlength="120" placeholder="想收到通知再填" /></div>
+          <div class="fld"><label for="w-contact">Email 或 LINE（選填，做好通知你）</label><input id="w-contact" name="contact" maxlength="120" placeholder="想收到通知再填" /></div>
           <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <p class="form-msg" data-form-msg role="status"></p>
           <button class="btn btn-lime sheen" type="submit">送出許願 ✨</button>
@@ -460,8 +456,8 @@
         </form>
         <div class="done" data-done>
           <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45"/><path d="M30 52 l14 14 l27 -30"/></svg>
-          <h4>收到你的許願了！</h4>
-          <p>審核後就會出現在排行榜，票數高的會優先動工 🙌</p>
+          <h4 data-done-title>收到你的許願了！</h4>
+          <p data-done-text>審核後就會出現在排行榜，票數高的會優先動工 🙌</p>
           <div class="wish-cs-row">
             <button class="btn btn-line" type="button" data-again>再許一個願</button>
             <a class="btn btn-cs sheen" href="https://lin.ee/sp7xKD6" target="_blank" rel="noopener noreferrer"><svg class="line-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.48 2 2 5.94 2 10.78c0 4.27 3.8 7.85 8.95 8.54.35.07.82.24.94.55.1.28.07.72.03 1.01l-.15 1.01c-.05.28-.23.69.3.38C13.4 21.54 19 18.2 21.5 15.26 22.9 13.6 23.4 12.25 23.4 10.78 23.4 5.94 17.52 2 12 2z"/></svg>LINE 客服</a>
@@ -470,6 +466,22 @@
       </div>
       <div class="tabp" data-tab-panel="talk" hidden>
         <p style="margin:4px 0 12px"><a class="btn btn-cs sheen" href="https://line.me/R/ti/p/@551nbgfj" target="_blank" rel="noopener noreferrer"><svg class="line-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.48 2 2 5.94 2 10.78c0 4.27 3.8 7.85 8.95 8.54.35.07.82.24.94.55.1.28.07.72.03 1.01l-.15 1.01c-.05.28-.23.69.3.38C13.4 21.54 19 18.2 21.5 15.26 22.9 13.6 23.4 12.25 23.4 10.78 23.4 5.94 17.52 2 12 2z"/></svg>LINE 官方客服（宇智速AI工作室）</a></p>
+        <form data-collab-form novalidate style="margin:4px 0 18px">
+          <div class="fld"><label for="c-msg">合作洽談留言</label><textarea id="c-msg" name="message" maxlength="1000" placeholder="想討論客製網站、AI 自動化、異業合作或其他商業想法，歡迎留言…" required></textarea></div>
+          <div class="fld"><label for="c-contact">聯絡方式（建議填寫 LINE ID、電話或 Email，方便我們聯繫您）</label><input id="c-contact" name="contact" maxlength="120" placeholder="LINE ID、電話或 Email" /></div>
+          <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <p class="form-msg" data-collab-msg role="status"></p>
+          <button class="btn btn-lime sheen" type="submit">送出合作留言 🤝</button>
+        </form>
+        <div class="done" data-collab-done>
+          <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45"/><path d="M30 52 l14 14 l27 -30"/></svg>
+          <h4>收到你的合作洽談留言了！</h4>
+          <p>宇智速會盡快聯繫你。</p>
+          <div class="wish-cs-row">
+            <button class="btn btn-line" type="button" data-collab-again>再留一則</button>
+            <a class="btn btn-cs sheen" href="https://lin.ee/sp7xKD6" target="_blank" rel="noopener noreferrer"><svg class="line-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.48 2 2 5.94 2 10.78c0 4.27 3.8 7.85 8.95 8.54.35.07.82.24.94.55.1.28.07.72.03 1.01l-.15 1.01c-.05.28-.23.69.3.38C13.4 21.54 19 18.2 21.5 15.26 22.9 13.6 23.4 12.25 23.4 10.78 23.4 5.94 17.52 2 12 2z"/></svg>LINE 客服</a>
+          </div>
+        </div>
         <div class="talk-list">
           <div class="talk-item"><span style="font-size:24px">💬</span><div><b>加 LINE 官方客服</b><span>加「宇智速AI工作室」好友，用你自己的話講就好，我們會在 LINE 回你。</span></div></div>
           <div class="talk-item"><span style="font-size:24px">✉️</span><div><b>寫信給宇智速</b><span>把你的店、現在怎麼做、最困擾的地方寫下來，我們會回覆你。</span></div></div>

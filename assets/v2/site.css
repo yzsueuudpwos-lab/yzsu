@@ -546,3 +546,7 @@ main,footer{position:relative;z-index:1}
 @media (min-width:901px) and (max-width:1180px){
   .nav a{padding:8px 10px;font-size:14px}
 }
+
+/* 完成畫面裡的 LINE 圖示維持 18px（避免被 .done svg 的 96px 放大） */
+.done svg.line-ic{width:18px;height:18px}
+.done .btn-cs{display:inline-flex;align-items:center;gap:6px}
