@@ -329,7 +329,8 @@
       site: '宇智速官網',
       siteUrl: window.location.href,
       wish: wishText,
-      contact: String(fd.get('contact') || '').trim()
+      contact: String(fd.get('contact') || '').trim(),
+      category: form.getAttribute('data-category') === 'collab' ? 'collab' : 'wish'
     })
       .then(function () {
         form.style.display = 'none'; done.classList.add('is-on'); buzz([10, 60, 16]);
@@ -340,6 +341,29 @@
       .then(function () { btn.disabled = false; btn.textContent = '送出許願 ✨'; });
   });
   $('[data-again]').addEventListener('click', function () { done.classList.remove('is-on'); form.style.display = ''; $('#w-title').focus(); });
+  /* ---------- 💡 許願／建議 ⇄ 🤝 合作洽談 ---------- */
+  (function () {
+    var box = $('.yzsu-cat', form); if (!box) return;
+    var tl = $('[data-cat-title]', form), cl = $('[data-cat-contact]', form), ti = $('#w-title'), ci = $('#w-contact'), sb = $('button[type="submit"]', form);
+    var orig = { t: tl.textContent, tp: ti.getAttribute('placeholder'), c: cl.textContent, cp: ci.getAttribute('placeholder'), s: sb.textContent };
+    function setCat(c) {
+      var col = c === 'collab';
+      form.setAttribute('data-category', col ? 'collab' : 'wish'); box.setAttribute('data-cat', col ? 'collab' : 'wish');
+      $$('[data-cat-btn]', box).forEach(function (b) {
+        var on = b.getAttribute('data-cat-btn') === (col ? 'collab' : 'wish');
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+        b.style.background = on ? '#fff' : 'transparent'; b.style.boxShadow = on ? '0 1px 4px rgba(0,0,0,.12)' : 'none';
+      });
+      tl.textContent = col ? '合作洽談留言' : orig.t;
+      ti.setAttribute('placeholder', col ? '想討論客製網站、AI 自動化、異業合作或其他商業想法，歡迎留言…' : orig.tp);
+      cl.textContent = col ? '聯絡方式（建議填寫 LINE ID、電話或 Email，方便我們聯繫您）' : orig.c;
+      ci.setAttribute('placeholder', col ? 'LINE ID、電話或 Email' : orig.cp);
+      sb.textContent = col ? '送出合作留言 🤝' : orig.s;
+      msg.textContent = '';
+    }
+    $$('[data-cat-btn]', box).forEach(function (b) { b.addEventListener('click', function () { setCat(b.getAttribute('data-cat-btn')); buzz(8); }); });
+    form.addEventListener('reset', function () { setTimeout(function () { setCat('wish'); }, 0); });
+  })();
 
   /* ---------- 視差 Parallax（無 scroll-timeline 時才用 JS） ---------- */
   var HAS_SCROLL_TL = false;

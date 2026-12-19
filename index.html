@@ -444,11 +444,15 @@
     </div>
     <div class="sheet-b">
       <div class="tabp" data-tab-panel="wish">
-        <form data-wish-form novalidate>
-          <div class="fld"><label for="w-title">想要什麼 App？</label><input id="w-title" name="title" maxlength="60" placeholder="例如：給長輩用的大字體備忘錄" required /></div>
+        <form data-wish-form novalidate data-category="wish">
+          <div class="yzsu-cat" role="tablist" aria-label="留言類型" data-cat="wish" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 14px;border-radius:14px;background:rgba(120,120,128,.12)">
+            <button type="button" role="tab" data-cat-btn="wish" aria-selected="true" style="min-height:40px;border-radius:11px;font-weight:800;font-size:14px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12)">💡 許願／建議</button>
+            <button type="button" role="tab" data-cat-btn="collab" aria-selected="false" style="min-height:40px;border-radius:11px;font-weight:800;font-size:14px">🤝 合作洽談</button>
+          </div>
+          <div class="fld"><label for="w-title" data-cat-title>想要什麼 App？</label><input id="w-title" name="title" maxlength="60" placeholder="例如：給長輩用的大字體備忘錄" required /></div>
           <div class="fld"><label for="w-content">它要幫你解決什麼？（選填）</label><textarea id="w-content" name="content" maxlength="1000" placeholder="說說你平常遇到的麻煩，越生活越好！"></textarea></div>
           <div class="fld"><label for="w-nick">暱稱（選填）</label><input id="w-nick" name="nickname" maxlength="30" placeholder="怎麼稱呼你？" /></div>
-          <div class="fld"><label for="w-contact">Email 或 LINE（選填，做好通知你）</label><input id="w-contact" name="contact" maxlength="120" placeholder="想收到通知再填" /></div>
+          <div class="fld"><label for="w-contact" data-cat-contact>Email 或 LINE（選填，做好通知你）</label><input id="w-contact" name="contact" maxlength="120" placeholder="想收到通知再填" /></div>
           <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <p class="form-msg" data-form-msg role="status"></p>
           <button class="btn btn-lime sheen" type="submit">送出許願 ✨</button>
@@ -478,7 +482,7 @@
     </div>
   </div>
 
-  <script src="assets/v2/shared-wish.js?v=20261219" defer></script>
-  <script src="assets/v2/site.js?v=20261219-wish" defer></script>
+  <script src="assets/v2/shared-wish.js?v=20261219c" defer></script>
+  <script src="assets/v2/site.js?v=20261219-collab" defer></script>
 </body>
 </html>
