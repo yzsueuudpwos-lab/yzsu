@@ -236,11 +236,26 @@
     }).join('');
   }
   function loadWishes() {
-    fetch(API + '/wishes').then(function (r) { if (!r.ok) throw 0; return r.json(); })
-      .then(function (rows) { renderWishes(Array.isArray(rows) ? rows : []); status.textContent = '即時更新・共 ' + (rows.length || 0) + ' 個願望'; })
-      .catch(function () { list.innerHTML = '<li class="board-empty">排行榜暫時連不上，先到「小步前進」右上角許願也可以喔！</li>'; status.textContent = ''; });
+    if (!list) return;
+    if (!window.YZSU_SHARED_WISH) { list.innerHTML = '<li class="board-empty">許願池載入中…</li>'; return; }
+    window.YZSU_SHARED_WISH.loadPublicWishes().then(function (rows) {
+      if (!rows.length) {
+        list.innerHTML = '<li class="board-empty">目前還沒有公開的許願，歡迎點下方「我要許願」當第一個！</li>';
+        if (status) status.textContent = '宇智速共用許願池';
+        return;
+      }
+      list.innerHTML = rows.slice(0, 6).map(function (w, i) {
+        var tag = w.site ? ('[' + w.site + ']') : '許願';
+        var replyHtml = w.reply ? ('<small style="color:var(--mint,#34d399)">宇智速回覆：' + esc(w.reply) + '</small>') : '';
+        return '<li class="wish"><span class="rk">' + (i + 1) + '</span><div><strong>' + esc(w.wish) + '</strong><small>' + esc(tag) + '</small>' + replyHtml + '</div></li>';
+      }).join('');
+      if (status) status.textContent = '共用許願池・公開 ' + rows.length + ' 則';
+    }).catch(function () {
+      list.innerHTML = '<li class="board-empty">目前暫時連不上許願池，直接點下方按鈕許願或加官方 LINE 也可以喔！</li>';
+      if (status) status.textContent = '';
+    });
   }
-  loadWishes();
+  if (list) loadWishes();
   list.addEventListener('click', function (e) {
     var b = e.target.closest('[data-vote]'); if (!b) return;
     var id = b.getAttribute('data-vote'), n = $('[data-n]', b);
@@ -303,10 +318,19 @@
     var fd = new FormData(form), title = String(fd.get('title') || '').trim(), content = String(fd.get('content') || '').trim();
     if (!title && !content) { msg.textContent = '先寫一下你想要什麼 App 喔！'; buzz(60); $('#w-title').focus(); return; }
     var btn = $('button[type="submit"]', form); btn.disabled = true; btn.textContent = '送出中…'; msg.textContent = '';
-    fetch(API + '/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-      kind: 'wish', title: title, content: content, nickname: String(fd.get('nickname') || ''), contact: String(fd.get('contact') || ''),
-      want_notify: !!String(fd.get('contact') || '').trim(), website: String(fd.get('website') || ''), app_name: '宇智速官網許願'
-    }) }).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d && d.error || '送出失敗'); return d; }); })
+    if (String(fd.get('website') || '').trim()) { btn.disabled = false; btn.textContent = '送出許願 ✨'; return; }
+    var nick = String(fd.get('nickname') || '').trim();
+    var wishParts = [];
+    if (title) wishParts.push(title);
+    if (content) wishParts.push(content);
+    if (nick) wishParts.push('（' + nick + '）');
+    var wishText = wishParts.join('\n').slice(0, 1000);
+    window.YZSU_SHARED_WISH.submitWish({
+      site: '宇智速官網',
+      siteUrl: window.location.href,
+      wish: wishText,
+      contact: String(fd.get('contact') || '').trim()
+    })
       .then(function () {
         form.style.display = 'none'; done.classList.add('is-on'); buzz([10, 60, 16]);
         var r = $('svg', done).getBoundingClientRect(); setTimeout(function () { burst(r.left + r.width / 2, r.top + r.height / 2, 22); }, 650);
