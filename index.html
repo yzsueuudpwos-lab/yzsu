@@ -96,7 +96,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/v2/site.css?v=20261207-price" />
+  <link rel="stylesheet" href="assets/v2/site.css?v=20261230a" />
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -124,6 +124,7 @@
         <button class="btn btn-ink btn-sm btn-wish sheen" type="button" data-open-sheet="wish">💬 許願／洽談</button>
         <a class="btn btn-cs btn-sm sheen" href="https://line.me/R/ti/p/@551nbgfj" target="_blank" rel="noopener noreferrer"><svg class="line-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.48 2 2 5.94 2 10.78c0 4.27 3.8 7.85 8.95 8.54.35.07.82.24.94.55.1.28.07.72.03 1.01l-.15 1.01c-.05.28-.23.69.3.38C13.4 21.54 19 18.2 21.5 15.26 22.9 13.6 23.4 12.25 23.4 10.78 23.4 5.94 17.52 2 12 2z"/></svg>LINE 客服</a>
       </div>
+      <a class="hdr-cs" href="https://line.me/R/ti/p/@551nbgfj" target="_blank" rel="noopener noreferrer" aria-label="加 LINE 官方客服：宇智速AI工作室"><svg class="line-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.48 2 2 5.94 2 10.78c0 4.27 3.8 7.85 8.95 8.54.35.07.82.24.94.55.1.28.07.72.03 1.01l-.15 1.01c-.05.28-.23.69.3.38C13.4 21.54 19 18.2 21.5 15.26 22.9 13.6 23.4 12.25 23.4 10.78 23.4 5.94 17.52 2 12 2z"/></svg><span>LINE</span></a>
       <button class="burger" type="button" aria-label="打開選單" aria-expanded="false" aria-controls="mnav"><span></span><span></span><span></span></button>
     </div>
   </header>
@@ -156,6 +157,10 @@
               <li class="stat">🚀 已上線實戰專案 <b data-scramble-num>5+</b></li>
               <li class="stat">🧪 免費小工具 <b style="font-size:14px">持續進化中</b></li>
             </ul>
+            <div class="hero-links">
+              <a class="btn btn-ghost hero-link" href="./pricing.html">📋 看價目</a>
+              <a class="btn btn-ghost hero-link" href="#contact">✉️ 聯絡我</a>
+            </div>
             <div class="cta-row">
               <a class="btn btn-lime beam sheen" href="https://yzsueuudpwos-lab.github.io/focus/" target="_blank" rel="noopener">✨ 免費試玩：小步前進（拖延症救星）</a>
               <button class="btn btn-ghost" type="button" data-open-sheet="talk">💬 跟我說你想做什麼</button>
@@ -198,8 +203,8 @@
           <div class="entry-art"><span class="blob"></span><span class="corner">5+ 實戰專案</span><span class="big" aria-hidden="true">🛠️</span></div>
           <div class="entry-body"><h3>店家與實戰作品</h3><p>點餐、進銷存、條碼貼紙、AI 記帳，都在真實店家天天跑。</p><span class="go">看作品 →</span></div>
         </a>
-        <a class="entry e3" href="#lab-board" data-reveal>
-          <div class="entry-art"><span class="blob"></span><span class="corner">即時排行</span><span class="big" aria-hidden="true">💬</span></div>
+        <a class="entry e3" href="#lab-board" data-open-sheet="wish" data-reveal>
+          <div class="entry-art"><span class="blob"></span><span class="corner">許願與回覆</span><span class="big" aria-hidden="true">💬</span></div>
           <div class="entry-body"><h3>許願池與客製合作</h3><p>免費許願新 App，或一對一討論你的店需要的系統。</p><span class="go">去許願 →</span></div>
         </a>
       </div>
@@ -233,12 +238,12 @@
             </article>
           </div>
           <aside class="board" id="lab-board" aria-labelledby="board-t" data-reveal>
-            <div class="board-h"><h3 id="board-t">🔥 許願池排行榜</h3><span data-board-status>即時更新</span></div>
+            <div class="board-h"><h3 id="board-t">💬 大家的許願與回覆</h3><span data-board-status>即時更新</span></div>
             <ol class="wishes" data-wishes aria-live="polite">
               <li class="skel"></li><li class="skel"></li><li class="skel"></li><li class="skel"></li>
             </ol>
             <div class="board-f">
-              <small>想要哪個新 App？按 👍 幫它衝人氣，票多的先做！</small>
+              <small>想要哪個新 App？歡迎免費許願，做好會在這裡回覆你。</small>
               <div class="wish-cs-row">
                 <button class="btn btn-ink btn-sm" type="button" data-open-sheet="wish">＋ 我要許願新 App</button>
                 <a class="btn btn-cs btn-sm sheen" href="https://line.me/R/ti/p/@551nbgfj" target="_blank" rel="noopener noreferrer"><svg class="line-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.48 2 2 5.94 2 10.78c0 4.27 3.8 7.85 8.95 8.54.35.07.82.24.94.55.1.28.07.72.03 1.01l-.15 1.01c-.05.28-.23.69.3.38C13.4 21.54 19 18.2 21.5 15.26 22.9 13.6 23.4 12.25 23.4 10.78 23.4 5.94 17.52 2 12 2z"/></svg>LINE 客服</a>
@@ -436,6 +441,7 @@
   <div class="scrim" data-scrim></div>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t" aria-hidden="true" data-sheet>
     <div class="grab" data-grab title="上拉展開"><i></i></div>
+    <p class="sheet-pull-hint">往上拉看完整表單</p>
     <div class="sheet-h"><h3 id="sheet-t">💬 許願與洽談</h3><button class="x" type="button" aria-label="關閉" data-close-sheet>✕</button></div>
     <div class="seg" data-tab="wish" role="tablist">
       <span class="ind"></span>
@@ -457,7 +463,7 @@
         <div class="done" data-done>
           <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45"/><path d="M30 52 l14 14 l27 -30"/></svg>
           <h4 data-done-title>收到你的許願了！</h4>
-          <p data-done-text>審核後就會出現在排行榜，票數高的會優先動工 🙌</p>
+          <p data-done-text>審核後就會出現在「大家的許願與回覆」，做好會在這裡回覆你 🙌</p>
           <div class="wish-cs-row">
             <button class="btn btn-line" type="button" data-again>再許一個願</button>
             <a class="btn btn-cs sheen" href="https://lin.ee/sp7xKD6" target="_blank" rel="noopener noreferrer"><svg class="line-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.48 2 2 5.94 2 10.78c0 4.27 3.8 7.85 8.95 8.54.35.07.82.24.94.55.1.28.07.72.03 1.01l-.15 1.01c-.05.28-.23.69.3.38C13.4 21.54 19 18.2 21.5 15.26 22.9 13.6 23.4 12.25 23.4 10.78 23.4 5.94 17.52 2 12 2z"/></svg>LINE 客服</a>
@@ -495,6 +501,6 @@
   </div>
 
   <script src="assets/v2/shared-wish.js?v=20261219c" defer></script>
-  <script src="assets/v2/site.js?v=20261219-collab" defer></script>
+  <script src="assets/v2/site.js?v=20261230a" defer></script>
 </body>
 </html>

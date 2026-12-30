@@ -24,6 +24,20 @@
   var burger = $('.burger'), mnav = $('#mnav');
   function setMenu(open) { burger.setAttribute('aria-expanded', open ? 'true' : 'false'); mnav.classList.toggle('is-open', open); }
   burger.addEventListener('click', function () { setMenu(burger.getAttribute('aria-expanded') !== 'true'); });
+  /* 中優先 7：點選單外面也能關閉 */
+  /* 透明遮罩：點外面只關選單，不會誤觸底下的按鈕或連結 */
+  var menuScrim = document.createElement('div');
+  menuScrim.className = 'mnav-scrim'; menuScrim.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(menuScrim);
+  var setMenuBase = setMenu;
+  setMenu = function (open) { setMenuBase(open); menuScrim.classList.toggle('is-on', !!open); };
+  menuScrim.addEventListener('click', function () { setMenu(false); });
+  document.addEventListener('click', function (e) {
+    if (burger.getAttribute('aria-expanded') !== 'true') return;
+    if (mnav.contains(e.target) || burger.contains(e.target)) return;
+    setMenu(false);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true') { setMenu(false); burger.focus(); } });
   $$('a,button', mnav).forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
 
   /* ---------- 導覽目前位置 ---------- */
@@ -247,15 +261,38 @@
       list.innerHTML = rows.slice(0, 6).map(function (w, i) {
         var tag = w.site ? ('[' + w.site + ']') : '許願';
         var replyHtml = w.reply ? ('<small style="color:var(--mint,#34d399)">宇智速回覆：' + esc(w.reply) + '</small>') : '';
-        return '<li class="wish"><span class="rk">' + (i + 1) + '</span><div><strong>' + esc(w.wish) + '</strong><small>' + esc(tag) + '</small>' + replyHtml + '</div></li>';
+        return '<li class="wish"><span class="rk">' + (i + 1) + '</span><div><strong class="wish-text">' + esc(w.wish) + '</strong><small>' + esc(tag) + '</small>' + replyHtml + '</div></li>';
       }).join('');
       if (status) status.textContent = '共用許願池・公開 ' + rows.length + ' 則';
+      setupWishClamp();
     }).catch(function () {
       list.innerHTML = '<li class="board-empty">目前暫時連不上許願池，直接點下方按鈕許願或加官方 LINE 也可以喔！</li>';
       if (status) status.textContent = '';
     });
   }
   if (list) loadWishes();
+  /* 中優先 6：長文許願預設收合 4 行，可展開／收合 */
+  function setupWishClamp() {
+    if (!list) return;
+    $$('.wish-text', list).forEach(function (t) {
+      t.classList.remove('is-clamped');
+      var old = t.parentNode.querySelector('.wish-more'); if (old) old.remove();
+      var lh = parseFloat(getComputedStyle(t).lineHeight) || 20;
+      if (t.scrollHeight <= lh * 4 + 4) return;
+      t.classList.add('is-clamped');
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'wish-more'; b.textContent = '展開全文';
+      b.setAttribute('aria-expanded', 'false');
+      b.addEventListener('click', function () {
+        var open = t.classList.toggle('is-clamped') === false;
+        b.textContent = open ? '收合' : '展開全文';
+        b.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      t.insertAdjacentElement('afterend', b);
+    });
+  }
+  var clampTimer = 0;
+  window.addEventListener('resize', function () { clearTimeout(clampTimer); clampTimer = setTimeout(setupWishClamp, 200); });
   list.addEventListener('click', function (e) {
     var b = e.target.closest('[data-vote]'); if (!b) return;
     var id = b.getAttribute('data-vote'), n = $('[data-n]', b);
@@ -278,10 +315,14 @@
     $$('[data-tab-btn]', seg).forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab-btn') === t ? 'true' : 'false'); });
     $$('[data-tab-panel]', sheet).forEach(function (p) { p.hidden = p.getAttribute('data-tab-panel') !== t; });
   }
+  var PHONE = window.matchMedia ? window.matchMedia('(max-width: 800px)') : { matches: false };
   function openSheet(tab) {
     lastFocus = document.activeElement;
     setTab(tab || 'wish');
-    sheet.classList.remove('is-full'); sheet.classList.add('is-half'); sheet.setAttribute('aria-hidden', 'false');
+    /* 高優先 2：手機直接全開，桌機維持先半開 */
+    if (PHONE.matches) { sheet.classList.remove('is-half'); sheet.classList.add('is-full'); }
+    else { sheet.classList.remove('is-full'); sheet.classList.add('is-half'); }
+    sheet.setAttribute('aria-hidden', 'false');
     scrim.classList.add('is-on'); document.body.style.overflow = 'hidden';
     setTimeout(function () { var f = $('.x', sheet); if (f) f.focus({ preventScroll: true }); }, 60);
   }
@@ -290,13 +331,16 @@
     scrim.classList.remove('is-on'); document.body.style.overflow = '';
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
-  $$('[data-open-sheet]').forEach(function (b) { b.addEventListener('click', function () { openSheet(b.getAttribute('data-open-sheet')); }); });
+  $$('[data-open-sheet]').forEach(function (b) { b.addEventListener('click', function (e) {
+    if (b.tagName === 'A') e.preventDefault(); /* 中優先 8：入口卡直接開許願視窗，不跳錨點 */
+    openSheet(b.getAttribute('data-open-sheet'));
+  }); });
   $$('[data-tab-btn]', sheet).forEach(function (b) { b.addEventListener('click', function () { setTab(b.getAttribute('data-tab-btn')); }); });
   $('[data-close-sheet]').addEventListener('click', closeSheet);
   scrim.addEventListener('click', closeSheet);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheet.getAttribute('aria-hidden') === 'false') closeSheet(); });
   sheet.addEventListener('focusin', function (e) { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) return; if (sheet.classList.contains('is-half')) { sheet.classList.remove('is-half'); sheet.classList.add('is-full'); } });
-  $('[data-grab]').addEventListener('click', function () { var full = sheet.classList.contains('is-full'); sheet.classList.toggle('is-full', !full); sheet.classList.toggle('is-half', full); });
+  $('[data-grab]').addEventListener('click', function () { if (PHONE.matches) return; var full = sheet.classList.contains('is-full'); sheet.classList.toggle('is-full', !full); sheet.classList.toggle('is-half', full); });
   (function drag() {
     var g = $('[data-grab]'), h = $('.sheet-h', sheet), y0 = 0, base = 0, dy = 0, on = false;
     function start(e) { on = true; y0 = e.clientY; dy = 0; base = sheet.classList.contains('is-full') ? 0 : sheet.offsetHeight * 0.42; sheet.classList.add('is-drag'); }
@@ -305,7 +349,7 @@
       if (!on) return; on = false; sheet.classList.remove('is-drag'); sheet.style.transform = '';
       var pos = base + dy, H = sheet.offsetHeight;
       if (pos > H * 0.62) closeSheet();
-      else if (pos < H * 0.22) { sheet.classList.remove('is-half'); sheet.classList.add('is-full'); }
+      else if (pos < H * 0.22 || PHONE.matches) { sheet.classList.remove('is-half'); sheet.classList.add('is-full'); }
       else { sheet.classList.remove('is-full'); sheet.classList.add('is-half'); }
     }
     [g, h].forEach(function (el) { el.addEventListener('pointerdown', function (e) { if (e.target.closest('button') && el === h) return; start(e); el.setPointerCapture && el.setPointerCapture(e.pointerId); }); el.addEventListener('pointermove', move); el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); });

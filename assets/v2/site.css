@@ -550,3 +550,99 @@ main,footer{position:relative;z-index:1}
 /* 完成畫面裡的 LINE 圖示維持 18px（避免被 .done svg 的 96px 放大） */
 .done svg.line-ic{width:18px;height:18px}
 .done .btn-cs{display:inline-flex;align-items:center;gap:6px}
+
+/* ============================================================
+   20261230a 手機版修復（高優先 1–3、中優先 4–9）
+   ============================================================ */
+
+/* 中優先 8：頁內錨點預留頂端固定列高度 */
+[id]{scroll-margin-top:88px}
+html{scroll-padding-top:88px}
+
+/* 中優先 5：可點的連結與按鈕至少 44px 高、字 14–16px */
+.work-link{min-height:44px;align-items:center;padding:10px 4px 10px 0;font-size:15px}
+.ft a{display:inline-flex;align-items:center;min-height:44px;padding:6px 4px;font-size:15px}
+.mail{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 4px;font-size:16px}
+.price-notes a{display:inline-flex;align-items:center;min-height:46px;box-sizing:border-box;padding:4px 2px;font-size:15px}
+.totop{width:48px;height:48px;min-width:44px;min-height:44px}
+
+/* 中優先 6：長文許願預設收合 4 行 + 展開／收合 */
+.wish{align-items:start}
+.wish strong.wish-text{white-space:pre-line;overflow-wrap:anywhere}
+.wish strong.wish-text.is-clamped{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.wish-more{display:inline-flex;align-items:center;min-height:44px;padding:6px 2px;margin-top:2px;font-weight:800;font-size:14px;color:#4b4652;text-decoration:underline;text-underline-offset:3px}
+
+/* 高優先 2 輔助：手機全開時不需要「往上拉」提示，預設隱藏 */
+.sheet-pull-hint{display:none}
+
+/* 手機頂端列的 LINE 客服（桌機不顯示） */
+.hdr-cs{display:none}
+
+@media (max-width:900px){
+  /* 高優先 1：手機不再用左下角浮動鈕（會蓋住內容），改放頂端列，滑動時不擋字 */
+  .fab-cs{display:none}
+  .hdr-cs{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;min-height:44px;height:44px;padding:0 12px;border-radius:14px;background:#06C755;color:#fff;font-weight:800;font-size:14px;box-shadow:var(--shadow);flex:none}
+  .hdr-cs .line-ic{width:20px;height:20px}
+  .burger{margin-left:0}
+  .hdr-in{gap:8px}
+  footer{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+
+  /* 中優先 7：手機選單高度不超過視窗，超出可在選單內捲動 */
+  .mnav{max-height:calc(100vh - 84px - env(safe-area-inset-bottom));max-height:calc(100dvh - 84px - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+}
+@media (max-width:360px){
+  .hdr-cs{padding:0 10px}
+  .brand{font-size:17px}
+}
+
+/* 高優先 2：手機許願／洽談視窗直接全開，關閉鈕 ≥44×44 */
+.x{width:44px;height:44px;min-width:44px;min-height:44px}
+
+/* 高優先 3：手機（≤800px）實戰作品改為一般往下排卡片，不用 sticky 敘事與小圓點 */
+@media (max-width:800px){
+  .story-on .story{display:none}
+  .story-on .works-fallback{display:grid}
+  .story-on .works-lead-story{display:none}
+  .story-on .works-lead-card{display:block}
+  .works-fallback .work-art{overflow:hidden}
+}
+
+/* 中優先 4：首屏「看價目」「聯絡我」 */
+.hero-links, .hero-link{min-height:48px}
+@media (max-width:680px){
+  /* 手機把跑馬燈收成一列、合作步驟收短 */
+  .marquee{padding:14px 0 4px;gap:8px}
+  .marquee .mq-row.rev{display:none}
+  .mq-item{padding:8px 14px;font-size:14px}
+  #how.sec{padding-top:36px}
+  .steps{gap:8px}
+  .step{display:grid;grid-template-columns:40px 1fr;column-gap:10px;align-items:baseline;padding:12px 14px}
+  .step::before{margin-bottom:0;font-size:22px;grid-row:span 2}
+  .step h3{margin:0 0 2px;font-size:16px}
+  .step p{font-size:14px;line-height:1.5}
+
+  /* 中優先 9：三張入口卡手機改上圖下字 */
+  .entry{flex-direction:column}
+  .entry-art{width:100%;height:112px}
+  .entry-art .big{font-size:56px}
+  .entry-body{padding:14px 18px 18px}
+  .entry-body h3{font-size:19px}
+  .entry-body p{font-size:15px;line-height:1.55}
+  .corner{top:10px;bottom:auto;left:auto;right:10px;font-size:12px;padding:4px 10px}
+}
+.mnav-scrim{display:none}
+@media (max-width:900px){
+  .mnav-scrim{display:block;position:fixed;inset:0;z-index:48;background:transparent;opacity:0;pointer-events:none}
+  .mnav-scrim.is-on{pointer-events:auto}
+}
+@media (max-width:680px){
+  .hero-feature .phone{height:210px}
+  .hero-copy .stats{margin-bottom:16px}
+  .cta-row{gap:10px}
+}
+.hero-links{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px}
+.hero-links .btn{flex:1 1 120px;min-height:48px}
+@media (max-width:680px){
+  .hero-copy .stats{margin-bottom:14px}
+  .hero-links .btn{font-size:15px;padding:0 12px}
+}
